@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Exam &amp; Quiz | EduManage Lite</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { background: #f1f5f9; }
+    .portal-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+    .portal-header {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      position: sticky;
+      top: 0.5rem;
+      z-index: 15;
+    }
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.85rem 0 1.25rem;
+    }
+    .meta-chip {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .q-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .palette-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .palette-btn.answered {
+      background: #dcfce7;
+      border-color: #10b981;
+      color: #166534;
+    }
+    .palette-btn.current {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .review-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 0.75rem;
+      background: #fff;
+    }
+    .review-item.CORRECT { border-left: 4px solid #10b981; }
+    .review-item.INCORRECT { border-left: 4px solid #ef4444; }
+    .review-item.UNATTEMPTED { border-left: 4px solid #94a3b8; }
+    .timer-box.urgent {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .portal-footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="portal-header">
+      <div>
+        <div id="portalInstitute" style="font-size:0.78rem; font-weight:700; color:#2563eb; text-transform:uppercase; letter-spacing:0.04em;">Loading...</div>
+        <div id="portalTitle" style="font-size:1.05rem; font-weight:800; color:#0f172a;">Exam / Quiz Portal</div>
+      </div>
+      <div class="timer-box hidden" id="portalTimer">⏱ 00:00</div>
+    </div>
+
+    <!-- Loading / Error State -->
+    <div id="portalStatusCard" class="card" style="text-align:center; padding:2.5rem 1.25rem;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">⏳</div>
+      <div style="font-weight:700;">Loading your Exam / Quiz...</div>
+    </div>
+
+    <!-- Step 1: Student Info & Start Screen -->
+    <div id="portalStartCard" class="card hidden">
+      <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+        <span class="badge badge-info" id="startKindBadge">EXAM</span>
+        <span class="badge badge-neutral" id="startBatchBadge"></span>
+      </div>
+      <h1 id="startTitle" style="font-size:1.4rem; font-weight:800; color:#0f172a;"></h1>
+      <p id="startInstructions" style="font-size:0.86rem; color:#475569; margin-top:0.4rem;"></p>
+
+      <div class="meta-chips" id="startMetaChips"></div>
+
+      <form id="startForm" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.1rem;">
+        <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:0.75rem;">Student Details (ছাত্ৰ-ছাত্ৰীৰ তথ্য)</h3>
+        <div class="form-grid" style="margin-bottom:0.85rem;">
+          <div class="field">
+            <label for="stuFullName">Full Name (সম্পূৰ্ণ নাম) *</label>
+            <input id="stuFullName" class="input-field" placeholder="e.g. Rahul Deka" required>
+          </div>
+          <div class="field">
+            <label for="stuPhoneNumber">Phone Number (ফোন নম্বৰ) *</label>
+            <input id="stuPhoneNumber" class="input-field" type="tel" placeholder="e.g. 9864012345" required>
+          </div>
+        </div>
+        <div id="startErrorBox" class="alert-box danger hidden" style="margin-bottom:0.75rem;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.75rem; font-size:0.95rem;">
+          Start Now → (আৰম্ভ কৰক)
+        </button>
+      </form>
+    </div>
+
+    <!-- Step 2: Question Runner -->
+    <div id="portalRunnerCard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+        <div style="font-size:0.84rem; color:#475569;">Student: <strong id="runnerStudentName"></strong></div>
+        <div style="font-size:0.82rem; font-weight:700; color:#166534;" id="runnerProgress">0 / 0 answered</div>
+      </div>
+
+      <div class="q-palette" id="questionPalette"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="runnerQNum" style="font-weight:700; color:#2563eb;">Question 1</span>
+        <span id="runnerQMarks" class="badge badge-neutral"></span>
+      </div>
+
+      <div class="q-text" id="runnerQText"></div>
+      <div class="q-options" id="runnerOptions"></div>
+
+      <div id="submitErrorBox" class="alert-box danger hidden"></div>
+
+      <div class="btn-group" style="margin-top:1.1rem; padding-top:0.9rem; border-top:1px solid #e2e8f0; justify-content:space-between;">
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="prevBtn">← Prev</button>
+          <button type="button" class="btn btn-outline btn-sm" id="clearAnsBtn">Clear</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="nextBtn">Next →</button>
+        </div>
+        <button type="button" class="btn btn-success" id="submitBtn">✅ Submit Test</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Result, Solution Review & Leaderboard -->
+    <div id="portalResultCard" class="hidden">
+      <div class="card" style="background:#f0fdf4; border-color:#86efac;">
+        <h2 style="color:#14532d; margin-bottom:0.25rem;">🎉 Submitted Successfully!</h2>
+        <p style="font-size:0.85rem; color:#166534;" id="resultStudentLine"></p>
+        <div class="result-metrics">
+          <div><span class="metric-label">Score</span><span class="metric-value" id="resScore">0</span></div>
+          <div><span class="metric-label">Rank</span><span class="metric-value" id="resRank">#1</span></div>
+          <div><span class="metric-label">Percentile</span><span class="metric-value" id="resPct">100%</span></div>
+          <div><span class="metric-label">Correct / Wrong / Skip</span><span class="metric-value" style="font-size:1.2rem;" id="resBreakdown">0 / 0 / 0</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:0.75rem;">Answer Review (উত্তৰসমূহ)</h3>
+        <div id="reviewContainer"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:0.75rem;">Live Leaderboard</h3>
+        <div class="table-wrap">
+          <table class="data-table leaderboard-table">
+            <thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>%ile</th></tr></thead>
+            <tbody id="publicLeaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="portal-footer">Powered by EduManage Lite</div>
+  </div>
+
+  <script src="/quiz.js"></script>
+</body>
+</html>
