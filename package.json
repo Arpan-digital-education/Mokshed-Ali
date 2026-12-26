@@ -1,0 +1,26 @@
+{
+  "name": "edumanage-classplus-platform",
+  "version": "1.0.0",
+  "description": "Production-grade multi-tenant Coaching & Educational Institute Management Platform with Anti-Piracy DRM, Mock Exam Engine, and Fee ERP.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": [
+    "edtech",
+    "classplus",
+    "coaching-management",
+    "anti-piracy",
+    "drm",
+    "lms",
+    "erp"
+  ],
+  "author": "Google Antigravity Lead Architect",
+  "license": "ISC"
+}
