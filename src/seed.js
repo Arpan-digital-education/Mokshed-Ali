@@ -3,7 +3,7 @@ const { getDb } = require('./db');
 const { registerMediaKey } = require('./lms');
 
 function seedDatabase(db) {
-  console.log('🌱 Seeding EduManage Multi-Tenant Platform Database...');
+  console.log('🌱 Seeding Arpan Digital Education Multi-Tenant Platform Database...');
 
   // Clear existing data in correct FK order
   const tables = [
@@ -26,12 +26,12 @@ function seedDatabase(db) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     tenantZenithId,
-    'Zenith IIT-JEE Academy',
+    'Arpan Digital Education',
     'zenith',
-    'courses.zenithacademy.in',
+    'courses.arpandigital.in',
     'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=120&auto=format&fit=crop&q=80',
     '#2563EB',
-    'admissions@zenithacademy.in',
+    'contact@arpandigital.in',
     '+91-11-2659-1000',
     JSON.stringify({ watermarkOpacity: 0.35, defaultVideoResolution: '720p' })
   );

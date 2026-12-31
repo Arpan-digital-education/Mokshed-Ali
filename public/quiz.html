@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online Exam &amp; Quiz | EduManage Lite</title>
+  <title>Online Exam &amp; Quiz | Arpan Digital Education</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,7 +102,13 @@
         <div id="portalInstitute" style="font-size:0.78rem; font-weight:700; color:#2563eb; text-transform:uppercase; letter-spacing:0.04em;">Loading...</div>
         <div id="portalTitle" style="font-size:1.05rem; font-weight:800; color:#0f172a;">Exam / Quiz Portal</div>
       </div>
-      <div class="timer-box hidden" id="portalTimer">⏱ 00:00</div>
+      <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+        <div class="lang-toggle" title="Switch Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="as">অসমীয়া</button>
+        </div>
+        <div class="timer-box hidden" id="portalTimer">⏱ 00:00</div>
+      </div>
     </div>
 
     <!-- Loading / Error State -->
@@ -199,7 +205,7 @@
       </div>
     </div>
 
-    <div class="portal-footer">Powered by EduManage Lite</div>
+    <div class="portal-footer" id="portalFooter">Powered by Arpan Digital Education</div>
   </div>
 
   <script src="/quiz.js"></script>

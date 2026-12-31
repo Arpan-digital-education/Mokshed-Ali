@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduManage Lite | Tuition & Coaching Management</title>
+  <title>Arpan Digital Education | অৰ্পণ ডিজিটেল এডুকেশ্বন</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,10 +14,10 @@
     <!-- Left Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-logo">E</div>
+        <div class="brand-logo">A</div>
         <div>
-          <div class="brand-title">EduManage Lite</div>
-          <div class="brand-subtitle" data-i18n="brandSub">Coaching & Tuition ERP</div>
+          <div class="brand-title" data-i18n="brandTitle">Arpan Digital Education</div>
+          <div class="brand-subtitle" data-i18n="brandSub">Digital Learning &amp; Coaching</div>
         </div>
       </div>
 
@@ -51,6 +51,9 @@
         <button class="nav-tab" data-tab="bulk-tab">
           <span class="tab-icon">📄</span><span data-i18n="tabBulk">Word Bulk Upload</span>
         </button>
+        <button class="nav-tab" data-tab="folders-tab">
+          <span class="tab-icon">📁</span><span data-i18n="tabFolders">Folders (Admin)</span>
+        </button>
 
         <div class="nav-section-label" data-i18n="navSecurity">Media & Security</div>
         <button class="nav-tab" data-tab="drm-tab">
@@ -59,7 +62,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div id="footerTenantInfo">SQLite · Zero-Dependency</div>
+        <div id="footerTenantInfo" data-i18n="footerInfo">Arpan Digital Education · Cloud Ready</div>
       </div>
     </aside>
 
@@ -70,12 +73,12 @@
           <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">☰</button>
           <div class="tenant-badge">
             <span class="tenant-dot"></span>
-            <span id="tenantNameDisplay">Zenith IIT-JEE Academy</span>
+            <span id="tenantNameDisplay">Arpan Digital Education</span>
           </div>
           <div class="inline-field">
             <label for="tenantSelect" data-i18n="lblInstitute">Institute:</label>
             <select id="tenantSelect">
-              <option value="zenith" selected>Zenith IIT-JEE Academy</option>
+              <option value="zenith" selected>Arpan Digital Education</option>
               <option value="apex">Apex NEET Medical Institute</option>
             </select>
           </div>
@@ -91,6 +94,7 @@
             <button class="lang-btn" data-lang="as">অসমীয়া</button>
           </div>
           <div class="device-pill" id="deviceStatusPill">📱 Active</div>
+          <button type="button" class="btn btn-outline btn-sm" id="copyStudentPortalBtn" title="Copy Student Login Link">👨‍🎓 Student Link</button>
           <button type="button" class="btn btn-outline btn-sm" id="openChangePwdBtn" title="Change Admin Password">🔐 Password</button>
           <button type="button" class="btn btn-secondary btn-sm" id="adminLogoutBtn" title="Logout">🚪 Logout</button>
         </div>
@@ -685,6 +689,115 @@ Bikash Das | +919864011101 | bikash@mail.com | ZN-101 | +919864011100</pre>
           </div>
         </section>
 
+        <!-- ================= 8B. ADMIN-ONLY FOLDERS & MATERIAL VAULT ================= -->
+        <section id="folders-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="foldersTitle">Folders &amp; Material Vault (Admin Only)</h1>
+              <p class="page-subtitle">Organize quizzes, exams, courses &amp; private study materials into folders. Hidden from students.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.85rem;">Create New Folder</h2>
+            <form id="createFolderForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Folder Name *</label>
+                  <input id="folderNameInput" class="input-field" placeholder="e.g. Class 10 Maths Quizzes" required>
+                </div>
+                <div class="field">
+                  <label>Category / Type</label>
+                  <select id="folderTypeSelect">
+                    <option value="GENERAL">General (All)</option>
+                    <option value="QUIZ">Quizzes</option>
+                    <option value="EXAM">Exams</option>
+                    <option value="COURSE">Course Material</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Color Tag</label>
+                  <select id="folderColorSelect">
+                    <option value="#2563eb">Blue</option>
+                    <option value="#059669">Green</option>
+                    <option value="#7c3aed">Purple</option>
+                    <option value="#d97706">Amber</option>
+                    <option value="#dc2626">Red</option>
+                    <option value="#0f172a">Slate</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Description</label>
+                  <input id="folderDescInput" class="input-field" placeholder="Optional note...">
+                </div>
+              </div>
+              <div style="margin-top:0.85rem;">
+                <button type="submit" class="btn btn-primary">+ Create Folder</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="split-view">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">My Folders</h2>
+                <select id="folderFilterType" style="max-width:170px;">
+                  <option value="">All Types</option>
+                  <option value="GENERAL">General</option>
+                  <option value="QUIZ">Quizzes</option>
+                  <option value="EXAM">Exams</option>
+                  <option value="COURSE">Course Material</option>
+                </select>
+              </div>
+              <div id="foldersGrid"></div>
+            </div>
+
+            <div class="card" id="folderDetailCard">
+              <div id="folderDetailEmpty" class="empty-state">
+                Select a folder from the left to view or add quizzes, exams, courses &amp; private notes/links.
+              </div>
+              <div id="folderDetailContent" class="hidden">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title" id="activeFolderTitle">Folder</h2>
+                    <p class="card-subtitle" id="activeFolderMeta"></p>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm" id="deleteActiveFolderBtn">🗑 Delete Folder</button>
+                </div>
+
+                <!-- Assign existing Course / Quiz / Exam -->
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.85rem; margin-bottom:1rem;">
+                  <h3 style="font-size:0.88rem; font-weight:700; margin-bottom:0.55rem;">Add Existing Course / Quiz / Exam to Folder</h3>
+                  <form id="assignFolderItemForm" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <select id="assignItemSelect" style="flex:1; min-width:200px;"></select>
+                    <button type="submit" class="btn btn-primary btn-sm">+ Add to Folder</button>
+                  </form>
+                </div>
+
+                <!-- Add Private Material / Note / Link -->
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.85rem; margin-bottom:1rem;">
+                  <h3 style="font-size:0.88rem; font-weight:700; margin-bottom:0.55rem;">Add Course Material / Private Note / Link</h3>
+                  <form id="addFolderMaterialForm">
+                    <div class="form-grid" style="margin-bottom:0.5rem;">
+                      <input id="matTitleInput" class="input-field" placeholder="Title (e.g. Chapter 1 PDF / Notes)" required>
+                      <select id="matTypeSelect">
+                        <option value="NOTE">Study Note / Text</option>
+                        <option value="LINK">File / Drive / PDF Link</option>
+                      </select>
+                    </div>
+                    <div style="display:flex; gap:0.5rem;">
+                      <input id="matContentInput" class="input-field" placeholder="Write note or paste URL (https://...)..." required>
+                      <button type="submit" class="btn btn-success btn-sm">+ Save</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div id="folderItemsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- ================= 9. ANTI-PIRACY DRM PLAYER ================= -->
         <section id="drm-tab" class="tab-pane">
           <div class="page-header">
@@ -838,9 +951,13 @@ Bikash Das | +919864011101 | bikash@mail.com | ZN-101 | +919864011100</pre>
   <div id="adminLoginOverlay" class="modal-backdrop hidden" style="background:rgba(15,23,42,0.92); z-index:200;">
     <div class="modal-card" style="max-width:410px; padding:1.75rem;">
       <div style="text-align:center; margin-bottom:1.1rem;">
-        <div class="brand-logo" style="margin:0 auto 0.65rem; width:46px; height:46px; font-size:1.35rem;">E</div>
-        <h2 style="font-size:1.3rem; font-weight:800; color:#0f172a;">Admin Login (এডমিন লগইন)</h2>
-        <p style="font-size:0.82rem; color:#64748b; margin-top:0.2rem;">আপোনাৰ কোচিং ডেটা সুৰক্ষিত ৰাখিবলৈ লগইন কৰক।</p>
+        <div class="brand-logo" style="margin:0 auto 0.65rem; width:46px; height:46px; font-size:1.35rem;">A</div>
+        <h2 style="font-size:1.3rem; font-weight:800; color:#0f172a;" data-i18n="loginTitle">Arpan Digital Education</h2>
+        <p style="font-size:0.82rem; color:#64748b; margin-top:0.2rem;" data-i18n="loginSub">Admin Login (এডমিন লগইন) — আপোনাৰ কোচিং ডেটা সুৰক্ষিত ৰাখিবলৈ লগইন কৰক।</p>
+        <div class="lang-toggle" title="Switch Language" style="margin:0.75rem auto 0; display:inline-flex;">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="as">অসমীয়া</button>
+        </div>
       </div>
       <form id="adminLoginForm">
         <div class="field" style="margin-bottom:0.7rem;">
@@ -857,6 +974,11 @@ Bikash Das | +919864011101 | bikash@mail.com | ZN-101 | +919864011100</pre>
       <div class="alert-box info" style="font-size:0.76rem; margin-top:0.95rem;">
         প্ৰথমবাৰৰ লগইন: <code>admin</code> / <code>admin123</code><br>
         লগইন কৰাৰ পাছত ওপৰৰ <strong>🔐 Password</strong> বুটামত গৈ পাছৱৰ্ড সলনি কৰি ল’ব।
+      </div>
+      <div style="text-align:center; margin-top:0.9rem; padding-top:0.85rem; border-top:1px solid #e2e8f0;">
+        <a href="/student" class="btn btn-success btn-sm" style="width:100%; justify-content:center; text-decoration:none;">
+          👨‍🎓 Student Login / ছাত্ৰ-ছাত্ৰী প’ৰ্টেল →
+        </a>
       </div>
     </div>
   </div>
