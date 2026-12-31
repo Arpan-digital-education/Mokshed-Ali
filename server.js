@@ -11,7 +11,11 @@ const {
   ensureDefaultAdmin,
   authenticateAdmin,
   verifyAdminToken,
-  changeAdminPassword
+  changeAdminPassword,
+  authenticateStudent,
+  registerStudentAccount,
+  verifyStudentToken,
+  changeStudentPassword
 } = require('./src/auth');
 const {
   createBatch,
@@ -64,6 +68,16 @@ const {
   parseBulkUploadBuffer,
   buildSampleDocx
 } = require('./src/docx');
+const {
+  listFolders,
+  createFolder,
+  updateFolder,
+  deleteFolder,
+  assignItemToFolder,
+  getFolderContents,
+  addFolderMaterial,
+  deleteFolderMaterial
+} = require('./src/folders');
 
 const PORT = process.env.PORT || 3000;
 const MAX_BODY_BYTES = 10 * 1024 * 1024; // 10 MB for base64 .docx uploads
@@ -79,6 +93,7 @@ if (tenantCount === 0) {
 ensureDefaultAdmin(db);
 
 const ADMIN_COOKIE_NAME = 'edumanage_admin_token';
+const STUDENT_COOKIE_NAME = 'ade_student_token';
 
 function parseCookies(req) {
   const header = req.headers.cookie || '';
@@ -107,9 +122,31 @@ function getAuthenticatedAdmin(req) {
   return null;
 }
 
-function buildAdminCookie(req, token, maxAgeSeconds = 7 * 86400) {
+function getAuthenticatedStudent(req) {
+  const authHeader = req.headers['authorization'] || '';
+  if (authHeader.startsWith('Bearer ')) {
+    const claims = verifyStudentToken(authHeader.slice(7).trim());
+    if (claims) return claims;
+  }
+  const cookies = parseCookies(req);
+  if (cookies[STUDENT_COOKIE_NAME]) {
+    const claims = verifyStudentToken(cookies[STUDENT_COOKIE_NAME]);
+    if (claims) return claims;
+  }
+  return null;
+}
+
+function buildCookie(req, name, token, maxAgeSeconds = 7 * 86400) {
   const isHttps = req.headers['x-forwarded-proto'] === 'https';
-  return `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAgeSeconds}${isHttps ? '; Secure' : ''}`;
+  return `${name}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAgeSeconds}${isHttps ? '; Secure' : ''}`;
+}
+
+function buildAdminCookie(req, token, maxAgeSeconds = 7 * 86400) {
+  return buildCookie(req, ADMIN_COOKIE_NAME, token, maxAgeSeconds);
+}
+
+function buildStudentCookie(req, token, maxAgeSeconds = 14 * 86400) {
+  return buildCookie(req, STUDENT_COOKIE_NAME, token, maxAgeSeconds);
 }
 
 function sendJsonWithCookie(res, statusCode, data, cookieValue) {
@@ -199,8 +236,14 @@ const server = http.createServer(async (req, res) => {
     // ----------------------------------------------------
     // STATIC ASSETS (UTF-8 for Assamese & English)
     // ----------------------------------------------------
-    if (pathname === '/' || pathname === '/index.html') {
+    if (pathname === '/' || pathname === '/index.html' || pathname === '/admin' || pathname === '/admin/') {
       return sendFile(res, path.join(__dirname, 'public', 'index.html'), 'text/html; charset=utf-8');
+    }
+    if (pathname === '/student' || pathname === '/student/' || pathname === '/student.html') {
+      return sendFile(res, path.join(__dirname, 'public', 'student.html'), 'text/html; charset=utf-8');
+    }
+    if (pathname === '/student.js') {
+      return sendFile(res, path.join(__dirname, 'public', 'student.js'), 'application/javascript; charset=utf-8');
     }
     if (pathname === '/styles.css') {
       return sendFile(res, path.join(__dirname, 'public', 'styles.css'), 'text/css; charset=utf-8');
@@ -252,9 +295,288 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { success: true, authenticated: true, username: admin.username });
     }
 
+    // ----------------------------------------------------
+    // API 0B: STUDENT PORTAL AUTH & SELF-SERVICE ENDPOINTS
+    // (Strictly isolated from Admin auth & scoped to student.sub)
+    // ----------------------------------------------------
+    if (pathname === '/api/v1/student/login' && req.method === 'POST') {
+      const { parsed } = await parseJsonBody(req);
+      const result = authenticateStudent(db, {
+        phoneNumber: parsed.phoneNumber,
+        password: parsed.password,
+        tenantSlug: parsed.tenantSlug || 'zenith'
+      });
+      if (!result.valid) {
+        return sendJson(res, 401, { success: false, error: result.error });
+      }
+      return sendJsonWithCookie(
+        res,
+        200,
+        { success: true, student: result.student, usingDefaultPin: result.usingDefaultPin, token: result.token },
+        buildStudentCookie(req, result.token)
+      );
+    }
+
+    if (pathname === '/api/v1/student/register' && req.method === 'POST') {
+      const { parsed } = await parseJsonBody(req);
+      const result = registerStudentAccount(db, {
+        fullName: parsed.fullName,
+        phoneNumber: parsed.phoneNumber,
+        email: parsed.email,
+        password: parsed.password,
+        tenantSlug: parsed.tenantSlug || 'zenith'
+      });
+      if (!result.success) {
+        return sendJson(res, 400, result);
+      }
+      return sendJsonWithCookie(
+        res,
+        201,
+        { success: true, student: result.student, token: result.token },
+        buildStudentCookie(req, result.token)
+      );
+    }
+
+    if (pathname === '/api/v1/student/logout' && req.method === 'POST') {
+      return sendJsonWithCookie(
+        res,
+        200,
+        { success: true },
+        buildStudentCookie(req, '', 0)
+      );
+    }
+
+    if (pathname === '/api/v1/student/me' && req.method === 'GET') {
+      const claims = getAuthenticatedStudent(req);
+      if (!claims) return sendJson(res, 200, { success: true, authenticated: false });
+      const user = db.prepare('SELECT id, full_name, phone_number, email, guardian_phone, password_hash FROM users WHERE id = ?').get(claims.sub);
+      const tenant = db.prepare('SELECT id, name, slug, primary_color FROM tenants WHERE id = ?').get(claims.tenantId);
+      const activeRole = db.prepare("SELECT id FROM user_tenants WHERE tenant_id = ? AND user_id = ? AND role = 'STUDENT' AND is_active = 1").get(claims.tenantId, claims.sub);
+      if (!user || !tenant || !activeRole) {
+        return sendJson(res, 200, { success: true, authenticated: false });
+      }
+      return sendJson(res, 200, {
+        success: true,
+        authenticated: true,
+        student: {
+          id: user.id,
+          fullName: user.full_name,
+          phoneNumber: user.phone_number,
+          email: user.email || '',
+          guardianPhone: user.guardian_phone || '',
+          tenantId: tenant.id,
+          tenantSlug: tenant.slug,
+          tenantName: tenant.name,
+          primaryColor: tenant.primary_color,
+          usingDefaultPin: !user.password_hash
+        }
+      });
+    }
+
+    if (pathname.startsWith('/api/v1/student/')) {
+      const stuClaims = getAuthenticatedStudent(req);
+      if (!stuClaims) {
+        return sendJson(res, 401, {
+          success: false,
+          error: 'STUDENT_AUTH_REQUIRED',
+          message: 'Please log in as a student to access this resource.'
+        });
+      }
+      const studentId = stuClaims.sub;
+      const tenantId = stuClaims.tenantId;
+
+      if (pathname === '/api/v1/student/change-password' && req.method === 'POST') {
+        const { parsed } = await parseJsonBody(req);
+        const result = changeStudentPassword(db, {
+          userId: studentId,
+          currentPassword: parsed.currentPassword,
+          newPassword: parsed.newPassword
+        });
+        if (!result.success) return sendJson(res, 400, result);
+        return sendJson(res, 200, { success: true, message: 'Password / PIN updated successfully.' });
+      }
+
+      if (pathname === '/api/v1/student/overview' && req.method === 'GET') {
+        const batches = db.prepare(`
+          SELECT b.id, b.name, b.subject, b.academic_year, be.roll_number
+          FROM batch_enrollments be
+          JOIN batches b ON be.batch_id = b.id
+          WHERE be.user_id = ? AND b.tenant_id = ?
+          ORDER BY b.name ASC
+        `).all(studentId, tenantId);
+        const batchIds = batches.map(b => b.id);
+
+        const attRow = db.prepare(`
+          SELECT COUNT(*) as total,
+                 SUM(CASE WHEN status IN ('PRESENT', 'LATE') THEN 1 ELSE 0 END) as present
+          FROM attendance_records
+          WHERE student_id = ? AND tenant_id = ?
+        `).get(studentId, tenantId);
+
+        const feeRow = db.prepare(`
+          SELECT COALESCE(SUM(total_amount), 0) as total_fee,
+                 COALESCE(SUM(paid_amount), 0) as paid_fee
+          FROM invoices
+          WHERE student_id = ? AND tenant_id = ? AND status != 'CANCELLED'
+        `).get(studentId, tenantId);
+
+        const coursesCount = db.prepare('SELECT COUNT(*) as c FROM courses WHERE tenant_id = ? AND is_published = 1').get(tenantId).c;
+        const testsCount = db.prepare('SELECT COUNT(*) as c FROM tests WHERE tenant_id = ? AND is_published = 1').get(tenantId).c;
+
+        const allNotices = listNotices(db, tenantId);
+        const notices = allNotices.filter(n => !n.batch_id || batchIds.includes(n.batch_id)).slice(0, 10);
+
+        return sendJson(res, 200, {
+          success: true,
+          overview: {
+            batches,
+            attendance: {
+              total: attRow.total || 0,
+              present: attRow.present || 0,
+              percentage: attRow.total > 0 ? Number(((attRow.present || 0) / attRow.total * 100).toFixed(1)) : 0
+            },
+            fees: {
+              total: feeRow.total_fee || 0,
+              paid: feeRow.paid_fee || 0,
+              due: Math.max(0, (feeRow.total_fee || 0) - (feeRow.paid_fee || 0))
+            },
+            coursesCount,
+            testsCount,
+            notices
+          }
+        });
+      }
+
+      if (pathname === '/api/v1/student/courses' && req.method === 'GET') {
+        const courses = db.prepare('SELECT id, title, description, category, instructor, price, thumbnail_url FROM courses WHERE tenant_id = ? AND is_published = 1 ORDER BY created_at DESC').all(tenantId);
+        for (const c of courses) {
+          c.lessons = db.prepare('SELECT id, title, order_index, is_free_trial, video_url, duration_seconds, content_notes FROM lessons WHERE course_id = ? ORDER BY order_index ASC').all(c.id);
+        }
+        return sendJson(res, 200, { success: true, courses });
+      }
+
+      if (pathname === '/api/v1/student/tests' && req.method === 'GET') {
+        const tests = db.prepare(`
+          SELECT t.id, t.title, COALESCE(t.kind, 'EXAM') as kind, t.duration_minutes,
+                 t.total_marks, t.positive_marks, t.negative_marks, t.instructions,
+                 t.batch_id, b.name as batch_name,
+                 (SELECT COUNT(*) FROM test_questions q WHERE q.test_id = t.id) as question_count
+          FROM tests t
+          LEFT JOIN batches b ON t.batch_id = b.id
+          WHERE t.tenant_id = ? AND t.is_published = 1
+          ORDER BY t.rowid DESC
+        `).all(tenantId);
+
+        const subs = db.prepare(`
+          SELECT test_id, total_score, rank, percentile, submitted_at
+          FROM test_submissions
+          WHERE student_id = ? AND status = 'SUBMITTED'
+        `).all(studentId);
+        const subMap = Object.fromEntries(subs.map(s => [s.test_id, s]));
+
+        return sendJson(res, 200, {
+          success: true,
+          tests: tests.map(t => ({ ...t, my_submission: subMap[t.id] || null }))
+        });
+      }
+
+      if (pathname.match(/^\/api\/v1\/student\/tests\/[^/]+\/take$/) && req.method === 'GET') {
+        const testId = decodeURIComponent(pathname.split('/')[5]);
+        const row = db.prepare('SELECT id FROM tests WHERE id = ? AND tenant_id = ? AND is_published = 1').get(testId, tenantId);
+        if (!row) return sendJson(res, 404, { success: false, error: 'Exam / Quiz not found.' });
+        const test = getTestDetails(db, testId);
+        return sendJson(res, 200, { success: true, test });
+      }
+
+      if (pathname.match(/^\/api\/v1\/student\/tests\/[^/]+\/submit$/) && req.method === 'POST') {
+        const testId = decodeURIComponent(pathname.split('/')[5]);
+        const row = db.prepare('SELECT id FROM tests WHERE id = ? AND tenant_id = ? AND is_published = 1').get(testId, tenantId);
+        if (!row) return sendJson(res, 404, { success: false, error: 'Exam / Quiz not found.' });
+        const { parsed } = await parseJsonBody(req);
+        const submission = submitTest(db, {
+          testId,
+          studentId,
+          answers: parsed.answers || {}
+        });
+        const details = JSON.parse(submission.answers_json || '{}');
+        const leaderboard = getLeaderboard(db, testId).map(r => ({
+          rank: r.rank,
+          full_name: r.full_name,
+          total_score: r.total_score,
+          percentile: r.percentile
+        }));
+        return sendJson(res, 200, {
+          success: true,
+          result: {
+            totalScore: submission.total_score,
+            rank: submission.rank,
+            percentile: submission.percentile,
+            correctCount: details.correctCount || 0,
+            incorrectCount: details.incorrectCount || 0,
+            unattemptedCount: details.unattemptedCount || 0,
+            analysis: details.analysis || [],
+            leaderboard
+          }
+        });
+      }
+
+      if (pathname === '/api/v1/student/attendance' && req.method === 'GET') {
+        const records = db.prepare(`
+          SELECT ar.date, ar.status, ar.source, b.name as batch_name
+          FROM attendance_records ar
+          JOIN batches b ON ar.batch_id = b.id
+          WHERE ar.student_id = ? AND ar.tenant_id = ?
+          ORDER BY ar.date DESC
+          LIMIT 60
+        `).all(studentId, tenantId);
+        const total = records.length;
+        const present = records.filter(r => r.status === 'PRESENT').length;
+        const absent = records.filter(r => r.status === 'ABSENT').length;
+        const late = records.filter(r => r.status === 'LATE').length;
+        const excused = records.filter(r => r.status === 'EXCUSED').length;
+        const percentage = total > 0 ? Number(((present + late) / total * 100).toFixed(1)) : 0;
+        return sendJson(res, 200, {
+          success: true,
+          summary: { total, present, absent, late, excused, percentage },
+          records
+        });
+      }
+
+      if (pathname === '/api/v1/student/fees' && req.method === 'GET') {
+        const invoices = db.prepare(`
+          SELECT i.id, i.invoice_number, i.total_amount, i.paid_amount, i.due_date, i.status, i.created_at,
+                 t.name as tenant_name, fs.title as fee_title
+          FROM invoices i
+          JOIN tenants t ON i.tenant_id = t.id
+          LEFT JOIN fee_structures fs ON i.fee_structure_id = fs.id
+          WHERE i.student_id = ? AND i.tenant_id = ?
+          ORDER BY i.created_at DESC
+        `).all(studentId, tenantId);
+        const transactions = db.prepare(`
+          SELECT tx.id, tx.amount, tx.payment_mode, tx.gateway_ref_id, tx.created_at, i.invoice_number
+          FROM transactions tx
+          JOIN invoices i ON tx.invoice_id = i.id
+          WHERE i.student_id = ? AND i.tenant_id = ?
+          ORDER BY tx.created_at DESC
+          LIMIT 30
+        `).all(studentId, tenantId);
+        const total = invoices.filter(i => i.status !== 'CANCELLED').reduce((s, i) => s + (i.total_amount || 0), 0);
+        const paid = invoices.filter(i => i.status !== 'CANCELLED').reduce((s, i) => s + (i.paid_amount || 0), 0);
+        return sendJson(res, 200, {
+          success: true,
+          summary: { total, paid, due: Math.max(0, total - paid) },
+          invoices,
+          transactions
+        });
+      }
+
+      return sendJson(res, 404, { success: false, error: 'Student endpoint not found' });
+    }
+
     // Protect all admin APIs except public student quiz routes & DRM key endpoint
     const isProtectedApi = pathname.startsWith('/api/v1/') &&
       !pathname.startsWith('/api/v1/public/') &&
+      !pathname.startsWith('/api/v1/student/') &&
       pathname !== '/api/v1/media/hls-key';
 
     let currentAdmin = null;
@@ -976,6 +1298,84 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { success: true, logs });
     }
 
+    // ----------------------------------------------------
+    // API 9: ADMIN-ONLY FOLDERS & MATERIAL VAULT
+    // (Protected by Admin Auth — NOT exposed to Students)
+    // ----------------------------------------------------
+    if (pathname === '/api/v1/folders' && req.method === 'GET') {
+      const tenant = resolveTenant(req, url);
+      const type = url.searchParams.get('type') || null;
+      return sendJson(res, 200, { success: true, folders: listFolders(db, tenant.id, type) });
+    }
+
+    if (pathname === '/api/v1/folders' && req.method === 'POST') {
+      const { parsed } = await parseJsonBody(req);
+      const tenant = resolveTenant(req, url, parsed);
+      const folder = createFolder(db, {
+        tenantId: tenant.id,
+        name: parsed.name,
+        folderType: parsed.folderType,
+        description: parsed.description,
+        color: parsed.color,
+        parentId: parsed.parentId
+      });
+      return sendJson(res, 201, { success: true, folder });
+    }
+
+    if (pathname.match(/^\/api\/v1\/folders\/[^/]+$/) && req.method === 'PUT') {
+      const folderId = decodeURIComponent(pathname.split('/')[4]);
+      const { parsed } = await parseJsonBody(req);
+      const tenant = resolveTenant(req, url, parsed);
+      const folder = updateFolder(db, tenant.id, folderId, parsed);
+      return sendJson(res, 200, { success: true, folder });
+    }
+
+    if (pathname.match(/^\/api\/v1\/folders\/[^/]+$/) && req.method === 'DELETE') {
+      const folderId = decodeURIComponent(pathname.split('/')[4]);
+      const tenant = resolveTenant(req, url);
+      return sendJson(res, 200, { success: true, ...deleteFolder(db, tenant.id, folderId) });
+    }
+
+    if (pathname.match(/^\/api\/v1\/folders\/[^/]+\/contents$/) && req.method === 'GET') {
+      const folderId = decodeURIComponent(pathname.split('/')[4]);
+      const tenant = resolveTenant(req, url);
+      return sendJson(res, 200, { success: true, ...getFolderContents(db, tenant.id, folderId) });
+    }
+
+    if (pathname.match(/^\/api\/v1\/folders\/[^/]+\/assign$/) && req.method === 'POST') {
+      const folderId = decodeURIComponent(pathname.split('/')[4]);
+      const { parsed } = await parseJsonBody(req);
+      const tenant = resolveTenant(req, url, parsed);
+      const targetFolder = parsed.folderId === null ? null : (parsed.folderId || folderId);
+      const result = assignItemToFolder(db, {
+        tenantId: tenant.id,
+        folderId: targetFolder,
+        itemType: parsed.itemType,
+        itemId: parsed.itemId
+      });
+      return sendJson(res, 200, { success: true, ...result });
+    }
+
+    if (pathname.match(/^\/api\/v1\/folders\/[^/]+\/materials$/) && req.method === 'POST') {
+      const folderId = decodeURIComponent(pathname.split('/')[4]);
+      const { parsed } = await parseJsonBody(req);
+      const tenant = resolveTenant(req, url, parsed);
+      const material = addFolderMaterial(db, {
+        tenantId: tenant.id,
+        folderId,
+        title: parsed.title,
+        itemType: parsed.itemType,
+        content: parsed.content
+      });
+      return sendJson(res, 201, { success: true, material });
+    }
+
+    if (pathname.match(/^\/api\/v1\/folder-materials\/[^/]+$/) && req.method === 'DELETE') {
+      const materialId = decodeURIComponent(pathname.split('/')[4]);
+      const tenant = resolveTenant(req, url);
+      return sendJson(res, 200, { success: true, ...deleteFolderMaterial(db, tenant.id, materialId) });
+    }
+
     // 404 for unknown endpoints
     return sendJson(res, 404, { success: false, error: 'Endpoint not found' });
 
@@ -987,7 +1387,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
-  console.log(`🚀 EduManage Tuition & Coaching Platform Running!`);
+  console.log(`🚀 Arpan Digital Education Platform Running!`);
   console.log(`📍 Web Dashboard: http://localhost:${PORT}`);
   console.log(`🔒 Admin Password Protection Enabled (default: admin / admin123)`);
   console.log(`=======================================================`);

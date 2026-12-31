@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arpan Digital Education | অৰ্পণ ডিজিটেল এডুকেশ্বন</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">A</div>
+        <div>
+          <div class="brand-title" data-i18n="brandTitle">Arpan Digital Education</div>
+          <div class="brand-subtitle" data-i18n="brandSub">Digital Learning &amp; Coaching</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label" data-i18n="navCore">Overview</div>
+        <button class="nav-tab active" data-tab="dashboard-tab">
+          <span class="tab-icon">📊</span><span data-i18n="tabDashboard">Dashboard</span>
+        </button>
+
+        <div class="nav-section-label" data-i18n="navCoaching">Coaching</div>
+        <button class="nav-tab" data-tab="students-tab">
+          <span class="tab-icon">👨‍🎓</span><span data-i18n="tabStudents">Students & Batches</span>
+        </button>
+        <button class="nav-tab" data-tab="attendance-tab">
+          <span class="tab-icon">✅</span><span data-i18n="tabAttendance">Attendance</span>
+        </button>
+        <button class="nav-tab" data-tab="fees-tab">
+          <span class="tab-icon">💳</span><span data-i18n="tabFees">Fees Collection</span>
+        </button>
+
+        <div class="nav-section-label" data-i18n="navAcademics">Academics</div>
+        <button class="nav-tab" data-tab="courses-tab">
+          <span class="tab-icon">📚</span><span data-i18n="tabCourses">Courses</span>
+        </button>
+        <button class="nav-tab" data-tab="exams-tab">
+          <span class="tab-icon">📝</span><span data-i18n="tabExams">Exams</span>
+        </button>
+        <button class="nav-tab" data-tab="quiz-tab">
+          <span class="tab-icon">⚡</span><span data-i18n="tabQuiz">Quizzes</span>
+        </button>
+        <button class="nav-tab" data-tab="bulk-tab">
+          <span class="tab-icon">📄</span><span data-i18n="tabBulk">Word Bulk Upload</span>
+        </button>
+        <button class="nav-tab" data-tab="folders-tab">
+          <span class="tab-icon">📁</span><span data-i18n="tabFolders">Folders (Admin)</span>
+        </button>
+
+        <div class="nav-section-label" data-i18n="navSecurity">Media & Security</div>
+        <button class="nav-tab" data-tab="drm-tab">
+          <span class="tab-icon">🛡️</span><span data-i18n="tabDrm">DRM Video Player</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="footerTenantInfo" data-i18n="footerInfo">Arpan Digital Education · Cloud Ready</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">☰</button>
+          <div class="tenant-badge">
+            <span class="tenant-dot"></span>
+            <span id="tenantNameDisplay">Arpan Digital Education</span>
+          </div>
+          <div class="inline-field">
+            <label for="tenantSelect" data-i18n="lblInstitute">Institute:</label>
+            <select id="tenantSelect">
+              <option value="zenith" selected>Arpan Digital Education</option>
+              <option value="apex">Apex NEET Medical Institute</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="inline-field">
+            <label for="userSelect" data-i18n="lblPersona">User:</label>
+            <select id="userSelect"></select>
+          </div>
+          <div class="lang-toggle" title="Switch Language">
+            <button class="lang-btn active" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="as">অসমীয়া</button>
+          </div>
+          <div class="device-pill" id="deviceStatusPill">📱 Active</div>
+          <button type="button" class="btn btn-outline btn-sm" id="copyStudentPortalBtn" title="Copy Student Login Link">👨‍🎓 Student Link</button>
+          <button type="button" class="btn btn-outline btn-sm" id="openChangePwdBtn" title="Change Admin Password">🔐 Password</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="adminLogoutBtn" title="Logout">🚪 Logout</button>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- ================= 1. DASHBOARD ================= -->
+        <section id="dashboard-tab" class="tab-pane active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="dashTitle">Coaching Dashboard</h1>
+              <p class="page-subtitle" data-i18n="dashSub">Quick snapshot of students, attendance, fees, courses, exams, quizzes &amp; notices.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-primary btn-sm" data-goto="attendance-tab">✅ <span data-i18n="btnTakeAtt">Take Attendance</span></button>
+              <button class="btn btn-success btn-sm" data-goto="bulk-tab">📄 <span data-i18n="btnBulkUpload">Upload .docx</span></button>
+              <button class="btn btn-outline btn-sm" data-goto="fees-tab">💳 <span data-i18n="btnCollectFee">Collect Fee</span></button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" data-i18n="noticeBoard">Notice Board</h2>
+                  <p class="card-subtitle">Share updates with students and batches</p>
+                </div>
+              </div>
+              <form id="noticeForm" style="margin-bottom:1rem;">
+                <div class="form-grid" style="margin-bottom:0.6rem;">
+                  <div class="field">
+                    <input type="text" id="noticeTitle" class="input-field" placeholder="Notice title..." required>
+                  </div>
+                  <div class="field">
+                    <select id="noticePriority">
+                      <option value="NORMAL">Normal</option>
+                      <option value="IMPORTANT">Important</option>
+                      <option value="URGENT">Urgent</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <select id="noticeBatch"></select>
+                  </div>
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                  <input type="text" id="noticeBody" class="input-field" placeholder="Write announcement message..." required>
+                  <button type="submit" class="btn btn-primary btn-sm">Post</button>
+                </div>
+              </form>
+              <div id="noticesList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" data-i18n="recentImports">Recent Word (.docx) Imports</h2>
+                  <p class="card-subtitle">Latest bulk question &amp; student uploads</p>
+                </div>
+                <button class="btn btn-outline btn-sm" data-goto="bulk-tab">Open Importer</button>
+              </div>
+              <div id="dashboardImportsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 2. STUDENTS & BATCHES ================= -->
+        <section id="students-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="stuTitle">Students &amp; Batches</h1>
+              <p class="page-subtitle">Add students, organize batches, and track enrollments &amp; fee dues.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-goto="bulk-tab">📄 Bulk Import Students (.docx)</button>
+          </div>
+
+          <div class="pill-tabs" data-pillgroup="stu">
+            <button class="pill-tab active" data-pill="stu-list-panel">Students Directory</button>
+            <button class="pill-tab" data-pill="batches-panel">Batches &amp; Rosters</button>
+          </div>
+
+          <!-- Students panel -->
+          <div id="stu-list-panel" class="pill-panel">
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:0.85rem;">Add New Student</h2>
+              <form id="addStudentForm">
+                <div class="form-grid">
+                  <div class="field"><label>Full Name *</label><input id="stuName" class="input-field" placeholder="e.g. Rahul Deka" required></div>
+                  <div class="field"><label>Phone Number *</label><input id="stuPhone" class="input-field" placeholder="+919864012345" required></div>
+                  <div class="field"><label>Email</label><input id="stuEmail" class="input-field" type="email" placeholder="student@example.com"></div>
+                  <div class="field"><label>Batch</label><select id="stuBatch"></select></div>
+                  <div class="field"><label>Roll Number</label><input id="stuRoll" class="input-field" placeholder="e.g. ZN-2026-005"></div>
+                  <div class="field"><label>Guardian Phone</label><input id="stuGuardian" class="input-field" placeholder="+91..."></div>
+                </div>
+                <div style="margin-top:0.85rem;">
+                  <button type="submit" class="btn btn-primary">+ Add Student</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">All Students</h2>
+                <input id="studentSearch" class="input-field" style="max-width:260px;" placeholder="Search name or phone...">
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Phone</th>
+                      <th>Batches</th>
+                      <th>Fee Due</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Batches panel -->
+          <div id="batches-panel" class="pill-panel hidden">
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:0.85rem;">Create New Batch</h2>
+              <form id="addBatchForm">
+                <div class="form-grid">
+                  <div class="field"><label>Batch Name *</label><input id="batchName" class="input-field" placeholder="e.g. Class 12 Science Morning" required></div>
+                  <div class="field"><label>Subject *</label><input id="batchSubject" class="input-field" placeholder="Physics, Chemistry" required></div>
+                  <div class="field"><label>Academic Year</label><input id="batchYear" class="input-field" value="2026-2027"></div>
+                  <div class="field"><label>Start Date</label><input id="batchStart" class="input-field" type="date"></div>
+                  <div class="field"><label>End Date</label><input id="batchEnd" class="input-field" type="date"></div>
+                </div>
+                <div style="margin-top:0.85rem;">
+                  <button type="submit" class="btn btn-primary">+ Create Batch</button>
+                </div>
+              </form>
+            </div>
+            <div id="batchesContainer"></div>
+          </div>
+        </section>
+
+        <!-- ================= 3. ATTENDANCE ================= -->
+        <section id="attendance-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="attTitle">Student Attendance</h1>
+              <p class="page-subtitle">Mark daily Present / Absent / Late / Excused and view overall percentages.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="form-grid" style="flex:1; max-width:520px;">
+                <div class="field">
+                  <label>Select Batch</label>
+                  <select id="attBatchSelect"></select>
+                </div>
+                <div class="field">
+                  <label>Date</label>
+                  <input type="date" id="attDateInput" class="input-field">
+                </div>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-secondary btn-sm" id="markAllPresentBtn">Mark All Present</button>
+                <button class="btn btn-primary btn-sm" id="saveAttendanceBtn">💾 Save Attendance</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Roll</th>
+                    <th>Student</th>
+                    <th>Phone</th>
+                    <th>Status (P / A / L / E)</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceSheetBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.8rem;">Attendance Summary (%)</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Total</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Late</th>
+                    <th>Percentage</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 4. FEES COLLECTION ================= -->
+        <section id="fees-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="feesTitle">Fees Collection &amp; Receipts</h1>
+              <p class="page-subtitle">Create invoices, collect Cash/UPI/Bank payments, simulate online gateway &amp; print receipts.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="feeSummaryKpis"></div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.85rem;">Generate Fee Invoice</h2>
+            <form id="createInvoiceForm">
+              <div class="form-grid">
+                <div class="field"><label>Student *</label><select id="invStudentSelect" required></select></div>
+                <div class="field"><label>Total Amount (₹) *</label><input type="number" id="invAmountInput" class="input-field" min="1" placeholder="5000" required></div>
+                <div class="field"><label>Due Date *</label><input type="date" id="invDueDate" class="input-field" required></div>
+              </div>
+              <div style="margin-top:0.8rem;">
+                <button type="submit" class="btn btn-primary">+ Generate Invoice</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">All Invoices</h2>
+              <select id="invoiceStatusFilter" style="max-width:190px;">
+                <option value="ALL">All Statuses</option>
+                <option value="UNPAID">Unpaid</option>
+                <option value="PARTIALLY_PAID">Partially Paid</option>
+                <option value="OVERDUE">Overdue</option>
+                <option value="PAID">Paid</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Invoice #</th>
+                    <th>Student</th>
+                    <th>Total</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Collect</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.8rem;">Recent Payment Transactions</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Invoice #</th>
+                    <th>Student</th>
+                    <th>Mode</th>
+                    <th>Amount</th>
+                    <th>Ref ID</th>
+                  </tr>
+                </thead>
+                <tbody id="transactionsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 5. COURSES ================= -->
+        <section id="courses-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="coursesTitle">Course Management</h1>
+              <p class="page-subtitle">Create courses, manage lessons/study notes, toggle publish status &amp; launch DRM playback.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.85rem;">Create New Course</h2>
+            <form id="addCourseForm">
+              <div class="form-grid">
+                <div class="field"><label>Course Title *</label><input id="courseTitle" class="input-field" placeholder="e.g. HSLC Maths Crash Course" required></div>
+                <div class="field"><label>Category</label><input id="courseCategory" class="input-field" placeholder="Board / JEE / NEET"></div>
+                <div class="field"><label>Instructor</label><input id="courseInstructor" class="input-field" placeholder="Teacher Name"></div>
+                <div class="field"><label>Price (₹)</label><input id="coursePrice" class="input-field" type="number" min="0" value="0"></div>
+              </div>
+              <div class="field" style="margin-top:0.75rem;">
+                <label>Description</label>
+                <input id="courseDesc" class="input-field" placeholder="Short syllabus overview...">
+              </div>
+              <div style="margin-top:0.8rem;">
+                <button type="submit" class="btn btn-primary">+ Create Course</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="coursesContainer" class="courses-grid"></div>
+        </section>
+
+        <!-- ================= 6. EXAMS ================= -->
+        <section id="exams-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="examsTitle">Exam Management</h1>
+              <p class="page-subtitle">Create competitive mock exams, manage questions, run timed tests &amp; view live leaderboard.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-goto="bulk-tab">📄 Import Questions (.docx)</button>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.75rem;">Create New Exam</h2>
+            <form id="createExamForm">
+              <div class="form-grid">
+                <div class="field"><label>Exam Title *</label><input id="examTitleInput" class="input-field" placeholder="e.g. Unit Test - Electrostatics" required></div>
+                <div class="field"><label>Batch</label><select id="examBatchSelect"></select></div>
+                <div class="field"><label>Duration (min)</label><input id="examDurationInput" class="input-field" type="number" value="45" min="1"></div>
+                <div class="field"><label>+ Marks</label><input id="examPosInput" class="input-field" type="number" step="0.5" value="4"></div>
+                <div class="field"><label>- Negative</label><input id="examNegInput" class="input-field" type="number" step="0.5" value="1"></div>
+              </div>
+              <div style="margin-top:0.75rem;">
+                <button type="submit" class="btn btn-primary">+ Create Exam</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="split-view">
+            <div>
+              <div class="card">
+                <h2 class="card-title" style="margin-bottom:0.75rem;">Exams List</h2>
+                <div id="examsListContainer"></div>
+              </div>
+
+              <div class="card" id="examWorkspaceCard">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title" id="activeExamTitle">Select an exam</h2>
+                    <p class="card-subtitle" id="activeExamMeta"></p>
+                  </div>
+                  <div class="btn-group">
+                    <button class="btn btn-primary btn-sm" id="examShareLinkBtn">🔗 Share Link</button>
+                    <button class="btn btn-outline btn-sm" id="examToggleManageBtn">Manage Questions</button>
+                    <div class="timer-box" id="examTimer">⏱ 45:00</div>
+                  </div>
+                </div>
+
+                <!-- Take Exam Runner -->
+                <div id="examRunnerArea">
+                  <div id="examQuestionContainer"></div>
+                  <div id="examResultBox" class="alert-box success hidden"></div>
+                </div>
+
+                <!-- Teacher Manage Questions Area -->
+                <div id="examManageArea" class="hidden">
+                  <form id="addExamQuestionForm" style="background:#f8fafc; padding:1rem; border-radius:8px; margin-bottom:1rem;">
+                    <h3 style="font-size:0.9rem; margin-bottom:0.6rem;">Add Question Manually</h3>
+                    <div class="field" style="margin-bottom:0.5rem;"><input id="eqText" class="input-field" placeholder="Question text..." required></div>
+                    <div class="form-grid" style="margin-bottom:0.5rem;">
+                      <input id="eqA" class="input-field" placeholder="Option A" required>
+                      <input id="eqB" class="input-field" placeholder="Option B" required>
+                      <input id="eqC" class="input-field" placeholder="Option C" required>
+                      <input id="eqD" class="input-field" placeholder="Option D" required>
+                    </div>
+                    <div class="form-grid" style="margin-bottom:0.6rem;">
+                      <select id="eqAns">
+                        <option value="A">Correct: A</option>
+                        <option value="B">Correct: B</option>
+                        <option value="C">Correct: C</option>
+                        <option value="D">Correct: D</option>
+                      </select>
+                      <input id="eqMarks" class="input-field" type="number" step="0.5" value="4" placeholder="Marks">
+                      <input id="eqNeg" class="input-field" type="number" step="0.5" value="1" placeholder="Negative">
+                      <input id="eqSol" class="input-field" placeholder="Explanation (optional)">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">+ Add Question</button>
+                  </form>
+                  <div id="examQuestionsListAdmin"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Live Rank Leaderboard</h2>
+              <p class="card-subtitle" style="margin-bottom:0.75rem;">Updated automatically on every submission</p>
+              <div class="table-wrap">
+                <table class="data-table leaderboard-table">
+                  <thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>%ile</th></tr></thead>
+                  <tbody id="examLeaderboardBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 7. QUIZZES ================= -->
+        <section id="quiz-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="quizTitle">Quick Quizzes</h1>
+              <p class="page-subtitle">Daily practice quizzes with instant evaluation &amp; Word (.docx) question import.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-goto="bulk-tab">📄 Import Quiz (.docx)</button>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.75rem;">Create New Quiz</h2>
+            <form id="createQuizForm">
+              <div class="form-grid">
+                <div class="field"><label>Quiz Title *</label><input id="quizTitleInput" class="input-field" placeholder="e.g. Daily GK Quiz #12" required></div>
+                <div class="field"><label>Batch</label><select id="quizBatchSelect"></select></div>
+                <div class="field"><label>Duration (min)</label><input id="quizDurationInput" class="input-field" type="number" value="10" min="1"></div>
+                <div class="field"><label>Marks / Q</label><input id="quizPosInput" class="input-field" type="number" step="0.5" value="2"></div>
+              </div>
+              <div style="margin-top:0.75rem;">
+                <button type="submit" class="btn btn-primary">+ Create Quiz</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="split-view">
+            <div>
+              <div class="card">
+                <h2 class="card-title" style="margin-bottom:0.75rem;">Available Quizzes</h2>
+                <div id="quizzesListContainer"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title" id="activeQuizTitle">Select a quiz</h2>
+                    <p class="card-subtitle" id="activeQuizMeta"></p>
+                  </div>
+                  <div class="btn-group">
+                    <button class="btn btn-primary btn-sm" id="quizShareLinkBtn">🔗 Share Link</button>
+                    <button class="btn btn-outline btn-sm" id="quizToggleManageBtn">Manage Questions</button>
+                  </div>
+                </div>
+                <div id="quizRunnerArea">
+                  <div id="quizQuestionContainer"></div>
+                  <div id="quizResultBox" class="alert-box success hidden"></div>
+                </div>
+                <div id="quizManageArea" class="hidden">
+                  <form id="addQuizQuestionForm" style="background:#f8fafc; padding:1rem; border-radius:8px; margin-bottom:1rem;">
+                    <h3 style="font-size:0.9rem; margin-bottom:0.6rem;">Add Quiz Question</h3>
+                    <div class="field" style="margin-bottom:0.5rem;"><input id="qqText" class="input-field" placeholder="Question text..." required></div>
+                    <div class="form-grid" style="margin-bottom:0.5rem;">
+                      <input id="qqA" class="input-field" placeholder="Option A" required>
+                      <input id="qqB" class="input-field" placeholder="Option B" required>
+                      <input id="qqC" class="input-field" placeholder="Option C" required>
+                      <input id="qqD" class="input-field" placeholder="Option D" required>
+                    </div>
+                    <div class="form-grid" style="margin-bottom:0.6rem;">
+                      <select id="qqAns">
+                        <option value="A">Correct: A</option>
+                        <option value="B">Correct: B</option>
+                        <option value="C">Correct: C</option>
+                        <option value="D">Correct: D</option>
+                      </select>
+                      <input id="qqMarks" class="input-field" type="number" step="0.5" value="2" placeholder="Marks">
+                      <input id="qqSol" class="input-field" placeholder="Short explanation">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">+ Add Question</button>
+                  </form>
+                  <div id="quizQuestionsListAdmin"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Quiz Leaderboard</h2>
+              <div class="table-wrap" style="margin-top:0.75rem;">
+                <table class="data-table leaderboard-table">
+                  <thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>%ile</th></tr></thead>
+                  <tbody id="quizLeaderboardBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 8. WORD (.DOCX) BULK UPLOAD ================= -->
+        <section id="bulk-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="bulkTitle">Word (.docx) Bulk Upload</h1>
+              <p class="page-subtitle">Upload questions (Exam/Quiz MCQs) or student rosters directly from Microsoft Word documents — English &amp; অসমীয়া supported!</p>
+            </div>
+            <div class="btn-group">
+              <a class="btn btn-outline btn-sm" href="/api/v1/bulk-upload/template?type=QUESTIONS">⬇ Sample Questions .docx</a>
+              <a class="btn btn-outline btn-sm" href="/api/v1/bulk-upload/template?type=STUDENTS">⬇ Sample Students .docx</a>
+            </div>
+          </div>
+
+          <div class="split-view">
+            <div class="card">
+              <div class="form-grid" style="margin-bottom:1rem;">
+                <div class="field">
+                  <label>Import Type</label>
+                  <select id="bulkTypeSelect">
+                    <option value="QUESTIONS">Questions / Quiz MCQs</option>
+                    <option value="STUDENTS">Students Roster</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label id="bulkTargetLabel">Target Exam / Quiz</label>
+                  <select id="bulkTargetSelect"></select>
+                </div>
+                <div class="field" id="bulkMarksField">
+                  <label>Default Marks</label>
+                  <input id="bulkDefaultMarks" type="number" class="input-field" value="4" step="0.5">
+                </div>
+                <div class="field" id="bulkNegField">
+                  <label>Default Negative</label>
+                  <input id="bulkDefaultNeg" type="number" class="input-field" value="1" step="0.5">
+                </div>
+              </div>
+
+              <div class="dropzone" id="docxDropzone">
+                <div class="dropzone-icon">📄</div>
+                <div style="font-weight:700; margin-bottom:0.25rem;">Click to choose a Word (.docx) file or drag &amp; drop here</div>
+                <div style="font-size:0.8rem; color:#64748b;">Also accepts .txt and .csv files (UTF-8 Assamese &amp; English supported)</div>
+                <input type="file" id="docxFileInput" accept=".docx,.txt,.csv" class="hidden">
+              </div>
+
+              <div id="bulkStatusBox" class="alert-box info hidden"></div>
+
+              <div id="bulkPreviewSection" class="hidden" style="margin-top:1rem;">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Preview Parsed Data</h3>
+                    <p class="card-subtitle" id="bulkPreviewSummary"></p>
+                  </div>
+                  <div class="btn-group">
+                    <button class="btn btn-secondary btn-sm" id="clearBulkPreviewBtn">Clear</button>
+                    <button class="btn btn-success btn-sm" id="commitBulkUploadBtn">✅ Import All Valid</button>
+                  </div>
+                </div>
+                <div id="bulkWarningsBox" class="alert-box danger hidden" style="margin-bottom:0.75rem;"></div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead id="bulkPreviewHead"></thead>
+                    <tbody id="bulkPreviewBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <h2 class="card-title" style="margin-bottom:0.65rem;">Accepted Word (.docx) Formats</h2>
+                <p style="font-size:0.82rem; color:#64748b; margin-bottom:0.5rem;"><strong>1. Questions / Quiz (English or Assamese):</strong></p>
+                <pre class="sample-code">Q1. What is the SI unit of Force?
+A) Joule
+B) Newton
+C) Watt
+D) Pascal
+Answer: B
+Marks: 4
+Negative: 1
+Explanation: Force = mass × acceleration.
+
+Q2. অসমৰ ৰাজধানী কোনখন?
+A) গুৱাহাটী
+B) দিছপুৰ
+C) যোৰহাট
+D) ডিব্ৰুগড়
+উত্তৰ: B</pre>
+                <p style="font-size:0.82rem; color:#64748b; margin:0.75rem 0 0.4rem;"><strong>2. Word Table or Pipe Format (Questions):</strong></p>
+                <pre class="sample-code">Question | A | B | C | D | Answer | Marks | Negative</pre>
+                <p style="font-size:0.82rem; color:#64748b; margin:0.75rem 0 0.4rem;"><strong>3. Students Format (Table or Lines):</strong></p>
+                <pre class="sample-code">Name | Phone | Email | Roll | Guardian Phone
+Bikash Das | +919864011101 | bikash@mail.com | ZN-101 | +919864011100</pre>
+              </div>
+
+              <div class="card">
+                <h2 class="card-title" style="margin-bottom:0.65rem;">Import History</h2>
+                <div id="bulkLogsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 8B. ADMIN-ONLY FOLDERS & MATERIAL VAULT ================= -->
+        <section id="folders-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="foldersTitle">Folders &amp; Material Vault (Admin Only)</h1>
+              <p class="page-subtitle">Organize quizzes, exams, courses &amp; private study materials into folders. Hidden from students.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.85rem;">Create New Folder</h2>
+            <form id="createFolderForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Folder Name *</label>
+                  <input id="folderNameInput" class="input-field" placeholder="e.g. Class 10 Maths Quizzes" required>
+                </div>
+                <div class="field">
+                  <label>Category / Type</label>
+                  <select id="folderTypeSelect">
+                    <option value="GENERAL">General (All)</option>
+                    <option value="QUIZ">Quizzes</option>
+                    <option value="EXAM">Exams</option>
+                    <option value="COURSE">Course Material</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Color Tag</label>
+                  <select id="folderColorSelect">
+                    <option value="#2563eb">Blue</option>
+                    <option value="#059669">Green</option>
+                    <option value="#7c3aed">Purple</option>
+                    <option value="#d97706">Amber</option>
+                    <option value="#dc2626">Red</option>
+                    <option value="#0f172a">Slate</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Description</label>
+                  <input id="folderDescInput" class="input-field" placeholder="Optional note...">
+                </div>
+              </div>
+              <div style="margin-top:0.85rem;">
+                <button type="submit" class="btn btn-primary">+ Create Folder</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="split-view">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">My Folders</h2>
+                <select id="folderFilterType" style="max-width:170px;">
+                  <option value="">All Types</option>
+                  <option value="GENERAL">General</option>
+                  <option value="QUIZ">Quizzes</option>
+                  <option value="EXAM">Exams</option>
+                  <option value="COURSE">Course Material</option>
+                </select>
+              </div>
+              <div id="foldersGrid"></div>
+            </div>
+
+            <div class="card" id="folderDetailCard">
+              <div id="folderDetailEmpty" class="empty-state">
+                Select a folder from the left to view or add quizzes, exams, courses &amp; private notes/links.
+              </div>
+              <div id="folderDetailContent" class="hidden">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title" id="activeFolderTitle">Folder</h2>
+                    <p class="card-subtitle" id="activeFolderMeta"></p>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm" id="deleteActiveFolderBtn">🗑 Delete Folder</button>
+                </div>
+
+                <!-- Assign existing Course / Quiz / Exam -->
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.85rem; margin-bottom:1rem;">
+                  <h3 style="font-size:0.88rem; font-weight:700; margin-bottom:0.55rem;">Add Existing Course / Quiz / Exam to Folder</h3>
+                  <form id="assignFolderItemForm" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <select id="assignItemSelect" style="flex:1; min-width:200px;"></select>
+                    <button type="submit" class="btn btn-primary btn-sm">+ Add to Folder</button>
+                  </form>
+                </div>
+
+                <!-- Add Private Material / Note / Link -->
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.85rem; margin-bottom:1rem;">
+                  <h3 style="font-size:0.88rem; font-weight:700; margin-bottom:0.55rem;">Add Course Material / Private Note / Link</h3>
+                  <form id="addFolderMaterialForm">
+                    <div class="form-grid" style="margin-bottom:0.5rem;">
+                      <input id="matTitleInput" class="input-field" placeholder="Title (e.g. Chapter 1 PDF / Notes)" required>
+                      <select id="matTypeSelect">
+                        <option value="NOTE">Study Note / Text</option>
+                        <option value="LINK">File / Drive / PDF Link</option>
+                      </select>
+                    </div>
+                    <div style="display:flex; gap:0.5rem;">
+                      <input id="matContentInput" class="input-field" placeholder="Write note or paste URL (https://...)..." required>
+                      <button type="submit" class="btn btn-success btn-sm">+ Save</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div id="folderItemsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 9. ANTI-PIRACY DRM PLAYER ================= -->
+        <section id="drm-tab" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="drmTitle">Anti-Piracy DRM Video Player</h1>
+              <p class="page-subtitle">Dynamic floating watermark, AES-128 tokenized key exchange &amp; single-device hardware lock.</p>
+            </div>
+          </div>
+
+          <div class="split-view">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="drmLessonTitle">Lecture 01: Moment of Inertia &amp; Parallel Axis Theorem</h2>
+                  <p class="card-subtitle">Encrypted HLS key exchange simulation</p>
+                </div>
+                <span class="secure-tag">FLAG_SECURE Active</span>
+              </div>
+
+              <div class="video-container" id="videoContainer">
+                <video id="mainVideoPlayer" controls playsinline>
+                  <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                </video>
+                <div id="dynamicWatermark" class="floating-watermark">
+                  <div class="wm-line" id="wmStudentId">ID: usr-stu-01</div>
+                  <div class="wm-line" id="wmPhone">+919876543210</div>
+                  <div class="wm-line" id="wmTimestamp"></div>
+                </div>
+                <div id="lockoutOverlay" class="lockout-overlay hidden">
+                  <div>
+                    <div style="font-size:2.5rem; margin-bottom:0.5rem;">⚠️</div>
+                    <h3>Account Active on Another Device</h3>
+                    <p style="font-size:0.86rem; color:#cbd5e1; margin:0.5rem 0 1rem;">Your session was terminated due to the Single Active Device Policy.</p>
+                    <button class="btn btn-primary" id="reloginBtn">Re-Authorize This Device</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="btn-group" style="margin-top:0.9rem;">
+                <button class="btn btn-danger btn-sm" id="simulatePiracyLoginBtn">🚨 Simulate 2nd Device Login</button>
+                <button class="btn btn-secondary btn-sm" id="refreshTokenBtn">🔑 Refresh DRM Token</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:0.75rem;">Security Telemetry</h2>
+              <ul class="security-checklist">
+                <li class="check-item"><span class="check-icon">✓</span><div><strong>Dynamic Forensic Watermark:</strong> Moves student ID &amp; phone over the video.</div></li>
+                <li class="check-item"><span class="check-icon">✓</span><div><strong>Single-Device Hardware Lock:</strong> Logging in elsewhere kills old sessions.</div></li>
+                <li class="check-item"><span class="check-icon">✓</span><div><strong>60s Ephemeral Key Token:</strong> Raw 16-byte AES-128 key delivery.</div></li>
+              </ul>
+              <div class="telemetry-box">
+                <div style="color:#94a3b8; font-size:0.7rem; text-transform:uppercase; margin-bottom:0.35rem;">Live DRM Log</div>
+                <pre id="drmLog">Initializing...</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Collect Fee Modal -->
+  <div id="collectFeeModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Collect Fee Payment</h3>
+        <button class="btn btn-secondary btn-sm" id="closeCollectModalBtn">✕</button>
+      </div>
+      <div id="collectFeeInfo" style="margin-bottom:0.9rem; font-size:0.86rem;"></div>
+      <form id="collectFeeForm">
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label>Amount (₹)</label>
+          <input type="number" id="collectAmountInput" class="input-field" min="1" step="0.01" required>
+        </div>
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label>Payment Mode</label>
+          <select id="collectModeSelect">
+            <option value="CASH">Cash (Offline)</option>
+            <option value="UPI">UPI / GPay / PhonePe</option>
+            <option value="BANK_TRANSFER">Bank Transfer / NEFT</option>
+            <option value="ONLINE_SIM">Simulate Razorpay Webhook (HMAC-SHA256)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0.9rem;">
+          <label>Notes (optional)</label>
+          <input type="text" id="collectNotesInput" class="input-field" placeholder="e.g. Paid at reception desk">
+        </div>
+        <div class="btn-group">
+          <button type="submit" class="btn btn-success">✅ Record Payment</button>
+          <button type="button" class="btn btn-secondary" id="cancelCollectModalBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="receiptBody"></div>
+      <div class="btn-group no-print" style="margin-top:1rem;">
+        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print Receipt</button>
+        <button class="btn btn-secondary btn-sm" id="closeReceiptModalBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Exam / Quiz Link Modal -->
+  <div id="shareLinkModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">🔗 Share Exam / Quiz Link</h3>
+          <p class="card-subtitle" id="shareModalTitle"></p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="closeShareModalBtn">✕</button>
+      </div>
+
+      <div class="field" style="margin-bottom:0.75rem;">
+        <label>Shareable Student Link</label>
+        <div style="display:flex; gap:0.45rem;">
+          <input id="shareUrlInput" class="input-field" readonly style="font-family:monospace; font-size:0.82rem;">
+          <button type="button" class="btn btn-primary btn-sm" id="copyShareUrlBtn">📋 Copy</button>
+        </div>
+      </div>
+
+      <div class="btn-group" style="margin-bottom:1rem;">
+        <a id="shareWhatsAppLink" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 Share on WhatsApp</a>
+        <a id="shareOpenTabLink" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">↗ Open Link</a>
+        <button type="button" class="btn btn-secondary btn-sm" id="regenerateShareBtn">🔄 New Link</button>
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.85rem; display:flex; flex-direction:column; gap:0.6rem; font-size:0.84rem;">
+        <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+          <span><strong>Accepting Responses</strong> (Link Active)</span>
+          <input type="checkbox" id="shareEnabledToggle" style="width:18px; height:18px;">
+        </label>
+        <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+          <span><strong>Allow Retake</strong> (Off = 1 attempt per phone)</span>
+          <input type="checkbox" id="shareRetakeToggle" style="width:18px; height:18px;">
+        </label>
+      </div>
+
+      <div class="alert-box info" style="font-size:0.78rem;">
+        <strong>নোট:</strong> <code>localhost:3000</code> লিংকটো কেৱল এই কম্পিউটাৰতে খোল খাব। ছাত্ৰ-ছাত্ৰীয়ে নিজৰ ফোনত খুলিবলৈ এপটো লাইভ চাৰ্ভাৰ (যেনে Render / Railway / VPS) বা Cloudflare Tunnelত চলাব লাগিব।
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Overlay -->
+  <div id="adminLoginOverlay" class="modal-backdrop hidden" style="background:rgba(15,23,42,0.92); z-index:200;">
+    <div class="modal-card" style="max-width:410px; padding:1.75rem;">
+      <div style="text-align:center; margin-bottom:1.1rem;">
+        <div class="brand-logo" style="margin:0 auto 0.65rem; width:46px; height:46px; font-size:1.35rem;">A</div>
+        <h2 style="font-size:1.3rem; font-weight:800; color:#0f172a;" data-i18n="loginTitle">Arpan Digital Education</h2>
+        <p style="font-size:0.82rem; color:#64748b; margin-top:0.2rem;" data-i18n="loginSub">Admin Login (এডমিন লগইন) — আপোনাৰ কোচিং ডেটা সুৰক্ষিত ৰাখিবলৈ লগইন কৰক।</p>
+        <div class="lang-toggle" title="Switch Language" style="margin:0.75rem auto 0; display:inline-flex;">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="as">অসমীয়া</button>
+        </div>
+      </div>
+      <form id="adminLoginForm">
+        <div class="field" style="margin-bottom:0.7rem;">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" class="input-field" autocomplete="username" placeholder="admin" required>
+        </div>
+        <div class="field" style="margin-bottom:0.85rem;">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" class="input-field" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        </div>
+        <div id="loginErrorBox" class="alert-box danger hidden" style="margin-bottom:0.75rem;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.7rem; font-size:0.95rem;">🔒 Login</button>
+      </form>
+      <div class="alert-box info" style="font-size:0.76rem; margin-top:0.95rem;">
+        প্ৰথমবাৰৰ লগইন: <code>admin</code> / <code>admin123</code><br>
+        লগইন কৰাৰ পাছত ওপৰৰ <strong>🔐 Password</strong> বুটামত গৈ পাছৱৰ্ড সলনি কৰি ল’ব।
+      </div>
+      <div style="text-align:center; margin-top:0.9rem; padding-top:0.85rem; border-top:1px solid #e2e8f0;">
+        <a href="/student" class="btn btn-success btn-sm" style="width:100%; justify-content:center; text-decoration:none;">
+          👨‍🎓 Student Login / ছাত্ৰ-ছাত্ৰী প’ৰ্টেল →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Admin Password Modal -->
+  <div id="changePasswordModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">🔐 Change Admin Password</h3>
+          <p class="card-subtitle">Logged in as: <strong id="currentAdminUserLabel">admin</strong></p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="closeChangePwdBtn">✕</button>
+      </div>
+      <form id="changePasswordForm">
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label for="curPwdInput">Current Password</label>
+          <input id="curPwdInput" class="input-field" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label for="newPwdInput">New Password (min 6 chars)</label>
+          <input id="newPwdInput" class="input-field" type="password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div class="field" style="margin-bottom:0.85rem;">
+          <label for="confirmPwdInput">Confirm New Password</label>
+          <input id="confirmPwdInput" class="input-field" type="password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div id="changePwdErrorBox" class="alert-box danger hidden" style="margin-bottom:0.75rem;"></div>
+        <div class="btn-group">
+          <button type="submit" class="btn btn-success">Update Password</button>
+          <button type="button" class="btn btn-secondary" id="cancelChangePwdBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="app.js"></script>
+</body>
+</html>

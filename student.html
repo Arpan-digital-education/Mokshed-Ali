@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal | Arpan Digital Education</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { background: #f1f5f9; }
+    .stu-auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0ea5e9 100%);
+    }
+    .stu-auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 1.85rem;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.35);
+    }
+    .stu-header {
+      background: #0f172a;
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+    }
+    .stu-header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .stu-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .stu-brand-name {
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1.2;
+      color: #fff;
+    }
+    .stu-brand-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+    .stu-nav {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 60px;
+      z-index: 25;
+    }
+    .stu-nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.45rem 1rem;
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+    }
+    .stu-nav-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .stu-nav-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .stu-nav-btn.active { background: #eff6ff; color: #1d4ed8; }
+    .stu-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+    .stu-hero {
+      background: linear-gradient(120deg, #1d4ed8, #0ea5e9);
+      color: #fff;
+      border-radius: 16px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .stu-hero h1 { font-size: 1.3rem; font-weight: 800; }
+    .stu-hero p { font-size: 0.85rem; opacity: 0.9; margin-top: 0.15rem; }
+    .stu-tab-pane { display: none; }
+    .stu-tab-pane.active { display: block; }
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin: 1rem 0;
+    }
+    .auth-mode-btn {
+      border: none;
+      background: transparent;
+      padding: 0.55rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .auth-mode-btn.active {
+      background: #fff;
+      color: #1d4ed8;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    .lesson-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-top: 0.5rem;
+      background: #f8fafc;
+    }
+    .q-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .palette-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .palette-btn.answered { background: #dcfce7; border-color: #10b981; color: #166534; }
+    .palette-btn.current { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .review-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-bottom: 0.7rem;
+      background: #fff;
+    }
+    .review-item.CORRECT { border-left: 4px solid #10b981; }
+    .review-item.INCORRECT { border-left: 4px solid #ef4444; }
+    .review-item.UNATTEMPTED { border-left: 4px solid #94a3b8; }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #2563eb);
+      border-radius: 999px;
+    }
+    @media (max-width: 640px) {
+      .stu-nav { top: auto; position: static; }
+      .stu-header { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= AUTH SCREEN ================= -->
+  <div id="stuAuthView" class="stu-auth-wrap">
+    <div class="stu-auth-card">
+      <div style="text-align:center;">
+        <div class="brand-logo" style="margin:0 auto 0.65rem; width:50px; height:50px; font-size:1.5rem;">A</div>
+        <h1 style="font-size:1.35rem; font-weight:800; color:#0f172a;" data-si18n="brandTitle">Arpan Digital Education</h1>
+        <p style="font-size:0.82rem; color:#64748b; margin-top:0.2rem;" data-si18n="portalSub">Student Learning Portal</p>
+        <div class="lang-toggle" style="margin:0.7rem auto 0; display:inline-flex;">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="as">অসমীয়া</button>
+        </div>
+      </div>
+
+      <div class="auth-mode-tabs">
+        <button type="button" class="auth-mode-btn active" id="modeLoginBtn" data-si18n="tabLogin">Student Login</button>
+        <button type="button" class="auth-mode-btn" id="modeRegisterBtn" data-si18n="tabRegister">New Student</button>
+      </div>
+
+      <!-- Student Login Form -->
+      <form id="stuLoginForm">
+        <div class="field" style="margin-bottom:0.7rem;">
+          <label for="stuLoginPhone" data-si18n="lblPhone">Phone Number</label>
+          <input id="stuLoginPhone" class="input-field" type="tel" autocomplete="tel" placeholder="e.g. 9876543210" required>
+        </div>
+        <div class="field" style="margin-bottom:0.85rem;">
+          <label for="stuLoginPwd" data-si18n="lblPwd">Password / 4-Digit PIN</label>
+          <input id="stuLoginPwd" class="input-field" type="password" autocomplete="current-password" placeholder="Enter PIN or password" required>
+        </div>
+        <div id="stuLoginError" class="alert-box danger hidden" style="margin-bottom:0.75rem;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.72rem; font-size:0.95rem;" data-si18n="btnSignIn">
+          Login to Portal →
+        </button>
+        <div class="alert-box info" style="font-size:0.76rem; margin-top:0.85rem;" data-si18n="defaultPinNote">
+          First time logging in? If your teacher already added you, use the <strong>last 4 digits of your phone number</strong> as your PIN, then change it inside.
+        </div>
+      </form>
+
+      <!-- Student Register Form -->
+      <form id="stuRegisterForm" class="hidden">
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label for="stuRegName" data-si18n="lblFullName">Full Name *</label>
+          <input id="stuRegName" class="input-field" placeholder="e.g. Rahul Deka" required>
+        </div>
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label for="stuRegPhone" data-si18n="lblPhone">Phone Number *</label>
+          <input id="stuRegPhone" class="input-field" type="tel" placeholder="10-digit mobile number" required>
+        </div>
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label for="stuRegEmail" data-si18n="lblEmail">Email (Optional)</label>
+          <input id="stuRegEmail" class="input-field" type="email" placeholder="student@example.com">
+        </div>
+        <div class="field" style="margin-bottom:0.85rem;">
+          <label for="stuRegPwd" data-si18n="lblCreatePwd">Create Password / PIN (min 4 chars) *</label>
+          <input id="stuRegPwd" class="input-field" type="password" minlength="4" placeholder="Choose a password or PIN" required>
+        </div>
+        <div id="stuRegError" class="alert-box danger hidden" style="margin-bottom:0.75rem;"></div>
+        <button type="submit" class="btn btn-success" style="width:100%; padding:0.72rem; font-size:0.95rem;" data-si18n="btnRegister">
+          Create Student Account →
+        </button>
+      </form>
+
+      <div style="text-align:center; margin-top:1.15rem; padding-top:0.9rem; border-top:1px solid #e2e8f0; font-size:0.8rem;">
+        <a href="/admin" style="color:#475569; text-decoration:none; font-weight:600;" data-si18n="teacherLink">
+          Teacher / Admin Login →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STUDENT DASHBOARD ================= -->
+  <div id="stuAppView" class="hidden">
+    <header class="stu-header">
+      <div class="stu-header-inner">
+        <div class="stu-brand">
+          <div class="brand-logo" style="width:36px; height:36px; font-size:1.1rem;">A</div>
+          <div>
+            <div class="stu-brand-name" data-si18n="brandTitle">Arpan Digital Education</div>
+            <div class="stu-brand-sub" data-si18n="portalSub">Student Learning Portal</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <div class="lang-toggle">
+            <button type="button" class="lang-btn active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="as">অসমীয়া</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="stuPwdBtn" style="color:#fff; border-color:rgba(255,255,255,0.3); background:transparent;">🔐 PIN</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="stuLogoutBtn" data-si18n="btnLogout">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="stu-nav">
+      <div class="stu-nav-inner">
+        <button type="button" class="stu-nav-btn active" data-stab="home">🏠 <span data-si18n="navHome">Home</span></button>
+        <button type="button" class="stu-nav-btn" data-stab="courses">📚 <span data-si18n="navCourses">Courses</span></button>
+        <button type="button" class="stu-nav-btn" data-stab="tests">📝 <span data-si18n="navTests">Exams &amp; Quizzes</span></button>
+        <button type="button" class="stu-nav-btn" data-stab="attendance">✅ <span data-si18n="navAtt">Attendance</span></button>
+        <button type="button" class="stu-nav-btn" data-stab="fees">💳 <span data-si18n="navFees">Fees</span></button>
+      </div>
+    </nav>
+
+    <main class="stu-container">
+      <div id="defaultPinBanner" class="alert-box warning hidden" style="margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <span data-si18n="pinReminder">Security tip: You are using your default PIN (last 4 digits of phone). Please set a new password.</span>
+        <button type="button" class="btn btn-primary btn-sm" id="bannerChangePwdBtn" data-si18n="btnSetPwd">Change Password</button>
+      </div>
+
+      <!-- HOME -->
+      <section id="stab-home" class="stu-tab-pane active">
+        <div class="stu-hero">
+          <div>
+            <h1 id="stuWelcomeHeading">Welcome!</h1>
+            <p id="stuWelcomeSub"></p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-sgoto="tests" data-si18n="btnOpenTests">Take Quiz / Exam</button>
+            <button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.6); background:transparent;" data-sgoto="courses" data-si18n="btnOpenCourses">Open Courses</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="stuOverviewKpis"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.75rem;" data-si18n="myBatchesTitle">My Batches</h2>
+            <div id="stuBatchesList"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:0.75rem;" data-si18n="noticesTitle">Notices &amp; Announcements</h2>
+            <div id="stuNoticesList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COURSES -->
+      <section id="stab-courses" class="stu-tab-pane">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-si18n="navCourses">Courses</h1>
+            <p class="page-subtitle" data-si18n="coursesSub">Study materials, class notes, and recorded video lectures.</p>
+          </div>
+        </div>
+        <div id="stuCoursesContainer" class="courses-grid"></div>
+      </section>
+
+      <!-- TESTS & QUIZZES -->
+      <section id="stab-tests" class="stu-tab-pane">
+        <div id="stuTestsListView">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-si18n="navTests">Exams &amp; Quizzes</h1>
+              <p class="page-subtitle" data-si18n="testsSub">Attempt mock exams and daily quizzes directly from your account.</p>
+            </div>
+          </div>
+          <div id="stuTestsContainer" class="courses-grid"></div>
+        </div>
+
+        <!-- In-App Test Runner -->
+        <div id="stuTestRunnerView" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="stRunnerTitle">Test</h2>
+                <p class="card-subtitle" id="stRunnerMeta"></p>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div class="timer-box" id="stTimer">⏱ 00:00</div>
+                <button type="button" class="btn btn-secondary btn-sm" id="stBackBtn">← Back</button>
+              </div>
+            </div>
+            <div id="stPalette" class="q-palette"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span id="stQNum" style="font-weight:700; color:#2563eb;">Question 1</span>
+              <span id="stQMarks" class="badge badge-neutral"></span>
+            </div>
+            <div class="q-text" id="stQText"></div>
+            <div class="q-options" id="stOptions"></div>
+            <div id="stErrorBox" class="alert-box danger hidden"></div>
+            <div class="btn-group" style="margin-top:1.1rem; padding-top:0.9rem; border-top:1px solid #e2e8f0; justify-content:space-between;">
+              <div class="btn-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="stPrevBtn">← Prev</button>
+                <button type="button" class="btn btn-outline btn-sm" id="stClearBtn">Clear</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="stNextBtn">Next →</button>
+              </div>
+              <button type="button" class="btn btn-success" id="stSubmitBtn">✅ Submit Test</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- In-App Test Result View -->
+        <div id="stuTestResultView" class="hidden">
+          <div class="card" style="background:#f0fdf4; border-color:#86efac;">
+            <div class="card-header">
+              <div>
+                <h2 style="color:#14532d;">🎉 Test Submitted!</h2>
+                <p style="font-size:0.85rem; color:#166534;" id="stResTitle"></p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="stResBackBtn">← All Tests</button>
+            </div>
+            <div class="result-metrics">
+              <div><span class="metric-label">Score</span><span class="metric-value" id="stResScore">0</span></div>
+              <div><span class="metric-label">Rank</span><span class="metric-value" id="stResRank">#1</span></div>
+              <div><span class="metric-label">Percentile</span><span class="metric-value" id="stResPct">100%</span></div>
+              <div><span class="metric-label">C / W / Skip</span><span class="metric-value" style="font-size:1.15rem;" id="stResBreak">0/0/0</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:0.75rem;">Answer Review</h3>
+            <div id="stReviewList"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:0.75rem;">Leaderboard</h3>
+            <div class="table-wrap">
+              <table class="data-table leaderboard-table">
+                <thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>%ile</th></tr></thead>
+                <tbody id="stLeaderboardBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section id="stab-attendance" class="stu-tab-pane">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-si18n="navAtt">Attendance</h1>
+            <p class="page-subtitle" data-si18n="attSub">Your personal class attendance summary and daily log.</p>
+          </div>
+        </div>
+        <div class="card" id="stuAttSummaryCard"></div>
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:0.75rem;" data-si18n="attHistoryTitle">Recent Records</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Batch</th><th>Status</th></tr></thead>
+              <tbody id="stuAttBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEES -->
+      <section id="stab-fees" class="stu-tab-pane">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-si18n="navFees">Fees &amp; Receipts</h1>
+            <p class="page-subtitle" data-si18n="feesSub">Track your fee invoices, paid amounts, and payment receipts.</p>
+          </div>
+        </div>
+        <div class="kpi-grid" id="stuFeeKpis"></div>
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:0.75rem;">My Invoices</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Invoice #</th><th>Total</th><th>Paid</th><th>Due</th><th>Due Date</th><th>Status</th></tr></thead>
+              <tbody id="stuInvoicesBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:0.75rem;">Payment History</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Invoice #</th><th>Mode</th><th>Amount</th><th>Receipt</th></tr></thead>
+              <tbody id="stuTxBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Change Student Password Modal -->
+  <div id="stuPwdModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:410px;">
+      <div class="card-header">
+        <h3 class="card-title">🔐 Change Password / PIN</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeStuPwdBtn">✕</button>
+      </div>
+      <form id="stuPwdForm">
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label for="stuCurPwd">Current Password / PIN</label>
+          <input id="stuCurPwd" class="input-field" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label for="stuNewPwd">New Password / PIN (min 4 chars)</label>
+          <input id="stuNewPwd" class="input-field" type="password" autocomplete="new-password" minlength="4" required>
+        </div>
+        <div class="field" style="margin-bottom:0.85rem;">
+          <label for="stuConfirmPwd">Confirm New Password / PIN</label>
+          <input id="stuConfirmPwd" class="input-field" type="password" autocomplete="new-password" minlength="4" required>
+        </div>
+        <div id="stuPwdErr" class="alert-box danger hidden" style="margin-bottom:0.75rem;"></div>
+        <div class="btn-group">
+          <button type="submit" class="btn btn-success">Update Password</button>
+          <button type="button" class="btn btn-secondary" id="cancelStuPwdBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Video Lesson Modal -->
+  <div id="stuVideoModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="card-header">
+        <h3 class="card-title" id="stuVideoTitle">Lesson Video</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeStuVideoBtn">✕</button>
+      </div>
+      <div class="video-container">
+        <video id="stuVideoPlayer" controls playsinline style="width:100%; display:block;"></video>
+      </div>
+      <p id="stuVideoNotes" style="font-size:0.86rem; color:#475569; margin-top:0.75rem; white-space:pre-wrap;"></p>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Modal -->
+  <div id="stuReceiptModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="stuReceiptBody"></div>
+      <div class="btn-group no-print" style="margin-top:1rem;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print Receipt</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeStuReceiptBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/student.js"></script>
+</body>
+</html>
