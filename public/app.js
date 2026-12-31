@@ -1,8 +1,14 @@
-// EduManage Lite — Zero-Dependency Frontend Controller
+// Arpan Digital Education — Zero-Dependency Frontend Controller
 
 const I18N = {
   en: {
-    brandSub: 'Coaching & Tuition ERP',
+    pageTitle: 'Arpan Digital Education | Online Coaching Portal',
+    brandTitle: 'Arpan Digital Education',
+    brandSub: 'Digital Learning & Coaching',
+    tenantMain: 'Arpan Digital Education',
+    footerInfo: 'Arpan Digital Education · Cloud Ready',
+    loginTitle: 'Arpan Digital Education',
+    loginSub: 'Admin Login — Sign in to manage students, exams & courses.',
     navCore: 'Overview',
     navCoaching: 'Coaching',
     navAcademics: 'Academics',
@@ -15,6 +21,7 @@ const I18N = {
     tabExams: 'Exams',
     tabQuiz: 'Quizzes',
     tabBulk: 'Word Bulk Upload',
+    tabFolders: 'Folders (Admin)',
     tabDrm: 'DRM Video Player',
     lblInstitute: 'Institute:',
     lblPersona: 'User:',
@@ -32,10 +39,17 @@ const I18N = {
     examsTitle: 'Exam Management',
     quizTitle: 'Quick Quizzes',
     bulkTitle: 'Word (.docx) Bulk Upload',
+    foldersTitle: 'Folders & Material Vault (Admin Only)',
     drmTitle: 'Anti-Piracy DRM Video Player'
   },
   as: {
-    brandSub: 'কোচিং আৰু টিউশন ব্যৱস্থাপনা',
+    pageTitle: 'অৰ্পণ ডিজিটেল এডুকেশ্বন | অনলাইন কোচিং প’ৰ্টেল',
+    brandTitle: 'অৰ্পণ ডিজিটেল এডুকেশ্বন',
+    brandSub: 'ডিজিটেল শিক্ষা আৰু কোচিং প’ৰ্টেল',
+    tenantMain: 'অৰ্পণ ডিজিটেল এডুকেশ্বন',
+    footerInfo: 'অৰ্পণ ডিজিটেল এডুকেশ্বন · ক্লাউড ৰেডী',
+    loginTitle: 'অৰ্পণ ডিজিটেল এডুকেশ্বন',
+    loginSub: 'এডমিন লগইন — আপোনাৰ কোচিং ডেটা সুৰক্ষিত ৰাখিবলৈ লগইন কৰক।',
     navCore: 'সাৰাংশ',
     navCoaching: 'কোচিং',
     navAcademics: 'শিক্ষা',
@@ -48,6 +62,7 @@ const I18N = {
     tabExams: 'পৰীক্ষা',
     tabQuiz: 'কুইজ',
     tabBulk: 'ৱাৰ্ড বাল্ক আপলোড',
+    tabFolders: 'ফোল্ডাৰ (এডমিন)',
     tabDrm: 'DRM ভিডিঅ’ প্লেয়াৰ',
     lblInstitute: 'প্ৰতিষ্ঠান:',
     lblPersona: 'ব্যৱহাৰকাৰী:',
@@ -65,6 +80,7 @@ const I18N = {
     examsTitle: 'পৰীক্ষা মেনেজমেন্ট',
     quizTitle: 'কুইজ মেনেজমেন্ট',
     bulkTitle: 'ৱাৰ্ড ডকুমেন্ট (.docx) বাল্ক আপলোড',
+    foldersTitle: 'ফোল্ডাৰ আৰু মেটেৰিয়েল ভল্ট (কেৱল এডমিনৰ বাবে)',
     drmTitle: 'Anti-Piracy DRM ভিডিঅ’ প্লেয়াৰ'
   }
 };
@@ -85,7 +101,9 @@ const state = {
   activeQuiz: { id: null, questions: [], currentIndex: 0, answers: {}, manageMode: false },
   bulkPreview: null,
   collectInvoice: null,
-  shareTargetTestId: null
+  shareTargetTestId: null,
+  activeFolderId: null,
+  folders: []
 };
 
 // ---------------------------------------------------------------------------
@@ -158,14 +176,25 @@ function hideAdminLogin(username) {
 }
 
 function applyLanguage(lang) {
-  state.lang = lang;
-  const dict = I18N[lang] || I18N.en;
+  const safeLang = I18N[lang] ? lang : 'en';
+  state.lang = safeLang;
+  try { localStorage.setItem('ade_lang', safeLang); } catch {}
+  const dict = I18N[safeLang];
+  document.documentElement.lang = safeLang === 'as' ? 'as' : 'en';
+  if (dict.pageTitle) document.title = dict.pageTitle;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (dict[key]) el.textContent = dict[key];
   });
+  const tenantSelect = document.getElementById('tenantSelect');
+  const mainOpt = tenantSelect?.querySelector('option[value="zenith"]');
+  if (mainOpt && dict.tenantMain) mainOpt.textContent = dict.tenantMain;
+  const tenantDisplay = document.getElementById('tenantNameDisplay');
+  if (tenantDisplay && state.currentTenant === 'zenith' && dict.tenantMain) {
+    tenantDisplay.textContent = dict.tenantMain;
+  }
   document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+    btn.classList.toggle('active', btn.getAttribute('data-lang') === safeLang);
   });
 }
 
@@ -182,6 +211,7 @@ function switchTab(tabId) {
   if (tabId === 'exams-tab') loadTestsModule('EXAM');
   if (tabId === 'quiz-tab') loadTestsModule('QUIZ');
   if (tabId === 'bulk-tab') loadBulkUploadModule();
+  if (tabId === 'folders-tab') loadFoldersModule();
   if (tabId === 'drm-tab') initializeDrmPlayer();
 }
 
@@ -204,6 +234,10 @@ async function initApp() {
   document.getElementById('invDueDate').value = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
 
   bindGlobalEvents();
+
+  let savedLang = 'en';
+  try { savedLang = localStorage.getItem('ade_lang') || 'en'; } catch {}
+  applyLanguage(savedLang);
 
   // Check admin authentication first so dashboard never fires unauthenticated API calls
   try {
@@ -284,6 +318,15 @@ function bindGlobalEvents() {
     document.getElementById('changePasswordModal').classList.add('hidden');
   };
   document.getElementById('openChangePwdBtn').addEventListener('click', openPwdModal);
+  document.getElementById('copyStudentPortalBtn')?.addEventListener('click', async () => {
+    const portalUrl = `${window.location.origin}/student`;
+    try {
+      await navigator.clipboard.writeText(portalUrl);
+      showToast(`Student Portal link copied: ${portalUrl}`, 'success');
+    } catch {
+      window.prompt('Copy this Student Portal link to share with students:', portalUrl);
+    }
+  });
   document.getElementById('closeChangePwdBtn').addEventListener('click', closePwdModal);
   document.getElementById('cancelChangePwdBtn').addEventListener('click', closePwdModal);
 
@@ -356,6 +399,73 @@ function bindGlobalEvents() {
 
   document.getElementById('userSelect').addEventListener('change', async () => {
     await authenticateActiveUser();
+  });
+
+  // Admin-only Folders & Material Vault events
+  document.getElementById('createFolderForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const data = await api('/api/v1/folders', {
+        method: 'POST',
+        body: {
+          name: document.getElementById('folderNameInput').value.trim(),
+          folderType: document.getElementById('folderTypeSelect').value,
+          color: document.getElementById('folderColorSelect').value,
+          description: document.getElementById('folderDescInput').value.trim()
+        }
+      });
+      e.target.reset();
+      state.activeFolderId = data.folder.id;
+      showToast('Folder created!', 'success');
+      await loadFoldersModule();
+    } catch (err) { showToast(err.message, 'error'); }
+  });
+
+  document.getElementById('folderFilterType')?.addEventListener('change', loadFoldersModule);
+
+  document.getElementById('deleteActiveFolderBtn')?.addEventListener('click', async () => {
+    if (!state.activeFolderId) return;
+    if (!confirm('Delete this folder? (Your quizzes, exams & courses will be kept safely outside the folder.)')) return;
+    try {
+      await api(`/api/v1/folders/${encodeURIComponent(state.activeFolderId)}`, { method: 'DELETE' });
+      state.activeFolderId = null;
+      showToast('Folder deleted (items kept safely).', 'info');
+      await loadFoldersModule();
+    } catch (err) { showToast(err.message, 'error'); }
+  });
+
+  document.getElementById('assignFolderItemForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!state.activeFolderId) return;
+    const raw = document.getElementById('assignItemSelect').value;
+    if (!raw) return;
+    const [itemType, itemId] = raw.split('::');
+    try {
+      await api(`/api/v1/folders/${encodeURIComponent(state.activeFolderId)}/assign`, {
+        method: 'POST',
+        body: { itemType, itemId }
+      });
+      showToast('Added to folder!', 'success');
+      await loadFoldersModule();
+    } catch (err) { showToast(err.message, 'error'); }
+  });
+
+  document.getElementById('addFolderMaterialForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!state.activeFolderId) return;
+    try {
+      await api(`/api/v1/folders/${encodeURIComponent(state.activeFolderId)}/materials`, {
+        method: 'POST',
+        body: {
+          title: document.getElementById('matTitleInput').value.trim(),
+          itemType: document.getElementById('matTypeSelect').value,
+          content: document.getElementById('matContentInput').value.trim()
+        }
+      });
+      e.target.reset();
+      showToast('Material saved to folder!', 'success');
+      await loadFoldersModule();
+    } catch (err) { showToast(err.message, 'error'); }
   });
 
   // Notice form
@@ -1677,6 +1787,161 @@ async function loadBulkLogs() {
       <span class="badge badge-success">+${log.imported_count} / ${log.skipped_count} skip</span>
     </div>
   `).join('');
+}
+
+// ---------------------------------------------------------------------------
+// 8B. Admin-Only Folders & Material Vault
+// ---------------------------------------------------------------------------
+async function loadFoldersModule() {
+  const grid = document.getElementById('foldersGrid');
+  if (!grid) return;
+  try {
+    const typeFilter = document.getElementById('folderFilterType')?.value || '';
+    const qs = typeFilter ? `?type=${encodeURIComponent(typeFilter)}` : '';
+    const [foldersRes, coursesRes, testsRes] = await Promise.all([
+      api(`/api/v1/folders${qs}`),
+      api('/api/v1/courses'),
+      api('/api/v1/tests')
+    ]);
+    state.folders = foldersRes.folders || [];
+    state.courses = coursesRes.courses || [];
+    state.allTests = testsRes.tests || [];
+
+    if (!state.folders.length) {
+      grid.innerHTML = '<div class="empty-state">No folders yet. Create your first folder above!</div>';
+      document.getElementById('folderDetailEmpty').classList.remove('hidden');
+      document.getElementById('folderDetailContent').classList.add('hidden');
+      return;
+    }
+
+    grid.innerHTML = state.folders.map(f => {
+      const isActive = f.id === state.activeFolderId;
+      return `
+        <div class="notice-item" data-open-folder="${esc(f.id)}" style="cursor:pointer; margin-bottom:0.65rem; border-left:4px solid ${esc(f.color || '#2563eb')}; ${isActive ? 'background:#eff6ff;' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong>📁 ${esc(f.name)}</strong>
+            <span class="badge badge-neutral">${esc(f.folder_type)}</span>
+          </div>
+          ${f.description ? `<div style="font-size:0.78rem; color:#64748b; margin-top:0.2rem;">${esc(f.description)}</div>` : ''}
+          <div style="font-size:0.76rem; color:#475569; margin-top:0.35rem;">
+            📚 ${f.course_count} · ⚡ ${f.quiz_count} · 📝 ${f.exam_count} · 📄 ${f.material_count}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-open-folder]').forEach(card => {
+      card.addEventListener('click', () => {
+        state.activeFolderId = card.getAttribute('data-open-folder');
+        loadFoldersModule();
+      });
+    });
+
+    if (state.activeFolderId && state.folders.some(f => f.id === state.activeFolderId)) {
+      await renderFolderDetail(state.activeFolderId);
+    } else {
+      document.getElementById('folderDetailEmpty').classList.remove('hidden');
+      document.getElementById('folderDetailContent').classList.add('hidden');
+    }
+  } catch (err) {
+    showToast(`Folders error: ${err.message}`, 'error');
+  }
+}
+
+async function renderFolderDetail(folderId) {
+  const data = await api(`/api/v1/folders/${encodeURIComponent(folderId)}/contents`);
+  document.getElementById('folderDetailEmpty').classList.add('hidden');
+  document.getElementById('folderDetailContent').classList.remove('hidden');
+  document.getElementById('activeFolderTitle').textContent = `📁 ${data.folder.name}`;
+  document.getElementById('activeFolderMeta').textContent =
+    `${data.folder.folder_type}${data.folder.description ? ' · ' + data.folder.description : ''}`;
+
+  // Build dropdown of courses, quizzes & exams not already in this folder
+  const sel = document.getElementById('assignItemSelect');
+  const existingCourseIds = new Set(data.courses.map(c => c.id));
+  const existingTestIds = new Set(data.tests.map(t => t.id));
+  const options = [];
+  state.courses.filter(c => !existingCourseIds.has(c.id)).forEach(c => {
+    options.push(`<option value="COURSE::${esc(c.id)}">📚 Course: ${esc(c.title)}</option>`);
+  });
+  state.allTests.filter(t => !existingTestIds.has(t.id)).forEach(t => {
+    const icon = t.kind === 'QUIZ' ? '⚡ Quiz' : '📝 Exam';
+    options.push(`<option value="TEST::${esc(t.id)}">${icon}: ${esc(t.title)}</option>`);
+  });
+  sel.innerHTML = options.length
+    ? options.join('')
+    : '<option value="">All items are already in this folder</option>';
+
+  const list = document.getElementById('folderItemsList');
+  const parts = [];
+
+  if (data.courses.length) {
+    parts.push('<h4 style="font-size:0.84rem; color:#475569; margin:0.65rem 0 0.35rem;">📚 Courses</h4>');
+    data.courses.forEach(c => {
+      parts.push(`
+        <div class="lesson-row" style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.55rem 0.7rem; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:0.4rem;">
+          <div><strong>${esc(c.title)}</strong> <span style="font-size:0.76rem; color:#64748b;">(${esc(c.category || 'General')})</span></div>
+          <button type="button" class="btn btn-secondary btn-sm" data-unassign-type="COURSE" data-unassign-id="${esc(c.id)}">Remove</button>
+        </div>
+      `);
+    });
+  }
+
+  if (data.tests.length) {
+    parts.push('<h4 style="font-size:0.84rem; color:#475569; margin:0.65rem 0 0.35rem;">📝 Exams &amp; ⚡ Quizzes</h4>');
+    data.tests.forEach(t => {
+      parts.push(`
+        <div class="lesson-row" style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.55rem 0.7rem; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:0.4rem;">
+          <div><strong>${t.kind === 'QUIZ' ? '⚡' : '📝'} ${esc(t.title)}</strong> <span style="font-size:0.76rem; color:#64748b;">(${t.question_count} Qs · ${t.duration_minutes} min)</span></div>
+          <button type="button" class="btn btn-secondary btn-sm" data-unassign-type="TEST" data-unassign-id="${esc(t.id)}">Remove</button>
+        </div>
+      `);
+    });
+  }
+
+  if (data.materials.length) {
+    parts.push('<h4 style="font-size:0.84rem; color:#475569; margin:0.65rem 0 0.35rem;">📄 Saved Materials &amp; Private Notes</h4>');
+    data.materials.forEach(m => {
+      const contentHtml = m.item_type === 'LINK' && /^https?:\/\//i.test(m.content)
+        ? `<a href="${esc(m.content)}" target="_blank" rel="noopener" style="font-size:0.78rem; color:#2563eb; word-break:break-all;">${esc(m.content)}</a>`
+        : `<div style="font-size:0.78rem; color:#475569; white-space:pre-wrap;">${esc(m.content)}</div>`;
+      parts.push(`
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; padding:0.55rem 0.7rem; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:0.4rem; background:#fff;">
+          <div>
+            <strong>${m.item_type === 'LINK' ? '🔗' : '🗒'} ${esc(m.title)}</strong>
+            ${contentHtml}
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" data-del-mat="${esc(m.id)}">✕</button>
+        </div>
+      `);
+    });
+  }
+
+  list.innerHTML = parts.length ? parts.join('') : '<div class="empty-state">Folder is empty. Add items above!</div>';
+
+  list.querySelectorAll('[data-unassign-id]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        await api(`/api/v1/folders/${encodeURIComponent(folderId)}/assign`, {
+          method: 'POST',
+          body: { itemType: btn.getAttribute('data-unassign-type'), itemId: btn.getAttribute('data-unassign-id'), folderId: null }
+        });
+        showToast('Removed from folder (item kept safe).', 'info');
+        await loadFoldersModule();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
+
+  list.querySelectorAll('[data-del-mat]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this material note/link?')) return;
+      try {
+        await api(`/api/v1/folder-materials/${encodeURIComponent(btn.getAttribute('data-del-mat'))}`, { method: 'DELETE' });
+        showToast('Material removed.', 'info');
+        await loadFoldersModule();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
 }
 
 // ---------------------------------------------------------------------------

@@ -288,6 +288,31 @@ function getDb(inMemory = false) {
       password_hash TEXT NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS admin_folders (
+      id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      folder_type TEXT CHECK(folder_type IN ('COURSE', 'QUIZ', 'EXAM', 'GENERAL')) DEFAULT 'GENERAL',
+      name TEXT NOT NULL,
+      description TEXT DEFAULT '',
+      color TEXT DEFAULT '#2563eb',
+      parent_id TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+      FOREIGN KEY (parent_id) REFERENCES admin_folders(id) ON DELETE SET NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS admin_folder_materials (
+      id TEXT PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      folder_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      item_type TEXT CHECK(item_type IN ('NOTE', 'LINK')) DEFAULT 'NOTE',
+      content TEXT DEFAULT '',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+      FOREIGN KEY (folder_id) REFERENCES admin_folders(id) ON DELETE CASCADE
+    );
   `);
 
   // Safe migrations for existing platform.db files
@@ -306,10 +331,20 @@ function getDb(inMemory = false) {
   ensureColumn('courses', 'instructor', "TEXT DEFAULT ''");
   ensureColumn('lessons', 'content_notes', "TEXT DEFAULT ''");
   ensureColumn('users', 'guardian_phone', "TEXT DEFAULT ''");
+  ensureColumn('users', 'password_hash', 'TEXT');
+  ensureColumn('courses', 'folder_id', 'TEXT');
+  ensureColumn('tests', 'folder_id', 'TEXT');
   ensureColumn('transactions', 'payment_mode', "TEXT DEFAULT 'ONLINE'");
   ensureColumn('transactions', 'notes', "TEXT DEFAULT ''");
 
   db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_tests_share_code ON tests(share_code) WHERE share_code IS NOT NULL;`);
+
+  // Branding migration for existing databases (preserves all data & tenant IDs/slugs)
+  db.prepare(`
+    UPDATE tenants
+    SET name = 'Arpan Digital Education'
+    WHERE id = 'ten-zenith-001' AND name = 'Zenith IIT-JEE Academy'
+  `).run();
 
   if (!inMemory) dbInstance = db;
   return db;

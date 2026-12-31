@@ -1,6 +1,52 @@
 // Public Student Exam / Quiz Portal Controller
 
+const PORTAL_BRAND = {
+  en: {
+    name: 'Arpan Digital Education',
+    footer: 'Powered by Arpan Digital Education'
+  },
+  as: {
+    name: 'অৰ্পণ ডিজিটেল এডুকেশ্বন',
+    footer: 'অৰ্পণ ডিজিটেল এডুকেশ্বনৰ দ্বাৰা পৰিচালিত'
+  }
+};
+
+function getPortalBrand(lang) {
+  return PORTAL_BRAND[lang] || PORTAL_BRAND.en;
+}
+
+function getDisplayInstituteName(rawName, lang) {
+  if (!rawName || rawName === 'Zenith IIT-JEE Academy' || rawName === 'EduManage Lite' || rawName === 'Arpan Digital Education') {
+    return getPortalBrand(lang).name;
+  }
+  return rawName;
+}
+
+function applyPortalLanguage(lang) {
+  const safeLang = PORTAL_BRAND[lang] ? lang : 'en';
+  pState.lang = safeLang;
+  try { localStorage.setItem('ade_lang', safeLang); } catch {}
+  document.documentElement.lang = safeLang === 'as' ? 'as' : 'en';
+  const brand = getPortalBrand(safeLang);
+  const instEl = document.getElementById('portalInstitute');
+  const footerEl = document.getElementById('portalFooter');
+  if (instEl && pState.rawInstituteName !== undefined) {
+    instEl.textContent = getDisplayInstituteName(pState.rawInstituteName, safeLang);
+  }
+  if (footerEl) footerEl.textContent = brand.footer;
+  if (pState.test) {
+    document.title = `${pState.test.title} | ${getDisplayInstituteName(pState.rawInstituteName, safeLang)}`;
+  } else {
+    document.title = `Online Exam & Quiz | ${brand.name}`;
+  }
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-lang') === safeLang);
+  });
+}
+
 const pState = {
+  lang: 'en',
+  rawInstituteName: undefined,
   shareCode: '',
   test: null,
   studentName: '',
@@ -54,15 +100,17 @@ async function loadPublicTest() {
     }
 
     const t = data.test;
+    pState.rawInstituteName = t.tenant_name || 'Arpan Digital Education';
+    const displayInst = getDisplayInstituteName(pState.rawInstituteName, pState.lang);
     if (t.closed) {
-      document.getElementById('portalInstitute').textContent = t.tenant_name || 'EduManage Lite';
+      document.getElementById('portalInstitute').textContent = displayInst;
       document.getElementById('portalTitle').textContent = t.title;
       return showStatusCard('🔒', 'Link Currently Closed', 'The teacher has closed submissions for this exam/quiz.');
     }
 
     pState.test = t;
-    document.title = `${t.title} | ${t.tenant_name}`;
-    document.getElementById('portalInstitute').textContent = t.tenant_name;
+    document.title = `${t.title} | ${displayInst}`;
+    document.getElementById('portalInstitute').textContent = displayInst;
     document.getElementById('portalTitle').textContent = t.title;
     if (t.primary_color) {
       document.getElementById('portalInstitute').style.color = t.primary_color;
@@ -248,6 +296,13 @@ function renderResults(r, autoSubmitted) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  let savedLang = 'en';
+  try { savedLang = localStorage.getItem('ade_lang') || 'en'; } catch {}
+  applyPortalLanguage(savedLang);
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyPortalLanguage(btn.getAttribute('data-lang')));
+  });
+
   loadPublicTest();
 
   document.getElementById('startForm').addEventListener('submit', (e) => {
